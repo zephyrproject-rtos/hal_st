@@ -108,8 +108,18 @@ typedef struct
   *
   */
 
-typedef int32_t (*stmdev_write_ptr)(void *, uint8_t, const uint8_t *, uint16_t);
-typedef int32_t (*stmdev_read_ptr)(void *, uint8_t, uint8_t *, uint16_t);
+typedef int32_t (*stmdev_write_ptr)(
+    void *handle,
+    uint8_t reg,
+    const uint8_t *buf,
+    uint16_t len);
+
+typedef int32_t (*stmdev_read_ptr)(
+    void *handle,
+    uint8_t reg,
+    uint8_t *buf,
+    uint16_t len);
+
 typedef void (*stmdev_mdelay_ptr)(uint32_t millisec);
 
 typedef struct
@@ -825,7 +835,7 @@ int32_t lis2dtw12_data_ready_mode_get(const stmdev_ctx_t *ctx,
 
 typedef enum
 {
-  LIS2DTW12_LPF_ON_OUT         = 0x00,
+  LIS2DTW12_LPF_ON_OUT          = 0x00,
   LIS2DTW12_USER_OFFSET_ON_OUT  = 0x01,
   LIS2DTW12_HIGH_PASS_ON_OUT    = 0x10,
 } lis2dtw12_fds_t;

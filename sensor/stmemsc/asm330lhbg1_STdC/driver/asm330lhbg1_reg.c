@@ -49,7 +49,7 @@ int32_t __weak asm330lhbg1_read_reg(const stmdev_ctx_t *ctx, uint8_t reg,
                                     uint8_t *data,
                                     uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = 0;
 
   if (ctx == NULL)
   {
@@ -75,7 +75,7 @@ int32_t __weak asm330lhbg1_write_reg(const stmdev_ctx_t *ctx, uint8_t reg,
                                      uint8_t *data,
                                      uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = 0;
 
   if (ctx == NULL)
   {
@@ -183,14 +183,15 @@ float_t asm330lhbg1_from_lsb_to_nsec(int32_t lsb)
 int32_t asm330lhbg1_xl_full_scale_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_fs_xl_t val)
 {
-  asm330lhbg1_ctrl1_xl_t ctrl1_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
+  int32_t ret = 0;
+
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL1_XL,
                              (uint8_t *)&ctrl1_xl, 1);
 
   if (ret == 0)
   {
-    ctrl1_xl.fs_xl = (uint8_t)val;
+    ctrl1_xl.fs_xl = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL1_XL,
                                 (uint8_t *)&ctrl1_xl, 1);
   }
@@ -209,8 +210,9 @@ int32_t asm330lhbg1_xl_full_scale_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_full_scale_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_fs_xl_t *val)
 {
-  asm330lhbg1_ctrl1_xl_t ctrl1_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
+  int32_t ret = 0;
+
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL1_XL,
                              (uint8_t *)&ctrl1_xl, 1);
   if (ret != 0)
@@ -256,11 +258,11 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_odr_xl_t val)
 {
   asm330lhbg1_odr_xl_t odr_xl =  val;
-  asm330lhbg1_emb_fsm_enable_t fsm_enable;
-  asm330lhbg1_fsm_odr_t fsm_odr;
-  uint8_t mlc_enable;
-  asm330lhbg1_mlc_odr_t mlc_odr;
-  asm330lhbg1_ctrl1_xl_t ctrl1_xl;
+  asm330lhbg1_emb_fsm_enable_t fsm_enable = {0};
+  asm330lhbg1_fsm_odr_t fsm_odr = ASM330LHBG1_ODR_FSM_12Hz5;
+  uint8_t mlc_enable = 0;
+  asm330lhbg1_mlc_odr_t mlc_odr = ASM330LHBG1_ODR_PRGS_12Hz5;
+  asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
   int32_t ret = 0;
 
   /* Check the Finite State Machine data rate constraints */
@@ -296,6 +298,10 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_12Hz5;
             }
+            else
+            {
+              /* No action needed */
+            }
 
             break;
 
@@ -304,10 +310,13 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_26Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_12Hz5)
             {
               odr_xl = ASM330LHBG1_XL_ODR_26Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -317,15 +326,17 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_52Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_12Hz5)
             {
               odr_xl = ASM330LHBG1_XL_ODR_52Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_26Hz)
             {
               odr_xl = ASM330LHBG1_XL_ODR_52Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -335,20 +346,21 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_12Hz5)
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_26Hz)
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_52Hz)
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -380,6 +392,10 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_12Hz5;
             }
+            else
+            {
+              /* No action needed */
+            }
 
             break;
 
@@ -388,10 +404,13 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_26Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_12Hz5)
             {
               odr_xl = ASM330LHBG1_XL_ODR_26Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -401,15 +420,17 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_52Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_12Hz5)
             {
               odr_xl = ASM330LHBG1_XL_ODR_52Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_26Hz)
             {
               odr_xl = ASM330LHBG1_XL_ODR_52Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -419,20 +440,21 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_12Hz5)
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_26Hz)
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
             }
-
             else if (odr_xl == ASM330LHBG1_XL_ODR_52Hz)
             {
               odr_xl = ASM330LHBG1_XL_ODR_104Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -449,7 +471,7 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
 
   if (ret == 0)
   {
-    ctrl1_xl.odr_xl = (uint8_t)odr_xl;
+    ctrl1_xl.odr_xl = (uint8_t)(odr_xl & 0x0F);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL1_XL,
                                 (uint8_t *)&ctrl1_xl, 1);
   }
@@ -468,8 +490,8 @@ int32_t asm330lhbg1_xl_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_data_rate_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_odr_xl_t *val)
 {
-  asm330lhbg1_ctrl1_xl_t ctrl1_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
+  int32_t ret = 0;
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL1_XL,
                              (uint8_t *)&ctrl1_xl, 1);
   if (ret != 0)
@@ -515,7 +537,7 @@ int32_t asm330lhbg1_xl_data_rate_get(const stmdev_ctx_t *ctx,
       *val = ASM330LHBG1_XL_ODR_1667Hz;
       break;
 
-    case 0x11:
+    case 0x0B:
       *val = ASM330LHBG1_XL_ODR_1Hz6;
       break;
 
@@ -538,14 +560,14 @@ int32_t asm330lhbg1_xl_data_rate_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_full_scale_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_fs_g_t val)
 {
-  asm330lhbg1_ctrl2_g_t ctrl2_g;
-  int32_t ret;
+  asm330lhbg1_ctrl2_g_t ctrl2_g = {0};
+  int32_t ret = 0;
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL2_G,
                              (uint8_t *)&ctrl2_g, 1);
 
   if (ret == 0)
   {
-    ctrl2_g.fs_g = (uint8_t)val;
+    ctrl2_g.fs_g = (uint8_t)(val & 0x0F);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL2_G,
                                 (uint8_t *)&ctrl2_g, 1);
   }
@@ -564,8 +586,8 @@ int32_t asm330lhbg1_gy_full_scale_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_full_scale_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_fs_g_t *val)
 {
-  asm330lhbg1_ctrl2_g_t ctrl2_g;
-  int32_t ret;
+  asm330lhbg1_ctrl2_g_t ctrl2_g = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL2_G,
                              (uint8_t *)&ctrl2_g, 1);
   if (ret != 0)
@@ -591,7 +613,7 @@ int32_t asm330lhbg1_gy_full_scale_get(const stmdev_ctx_t *ctx,
       *val = ASM330LHBG1_1000dps;
       break;
 
-    case 0x12:
+    case 0x0C:
       *val = ASM330LHBG1_2000dps;
       break;
 
@@ -619,11 +641,11 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_odr_g_t val)
 {
   asm330lhbg1_odr_g_t odr_gy =  val;
-  asm330lhbg1_emb_fsm_enable_t fsm_enable;
-  asm330lhbg1_fsm_odr_t fsm_odr;
-  uint8_t mlc_enable;
-  asm330lhbg1_mlc_odr_t mlc_odr;
-  asm330lhbg1_ctrl2_g_t ctrl2_g;
+  asm330lhbg1_emb_fsm_enable_t fsm_enable = {0};
+  asm330lhbg1_fsm_odr_t fsm_odr = ASM330LHBG1_ODR_FSM_12Hz5;
+  uint8_t mlc_enable = {0};
+  asm330lhbg1_mlc_odr_t mlc_odr = ASM330LHBG1_ODR_PRGS_12Hz5;
+  asm330lhbg1_ctrl2_g_t ctrl2_g = {0};
   int32_t ret = 0;
 
   /* Check the Finite State Machine data rate constraints */
@@ -659,6 +681,10 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_12Hz5;
             }
+            else
+            {
+              /* No action needed */
+            }
 
             break;
 
@@ -667,10 +693,13 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_26Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_12Hz5)
             {
               odr_gy = ASM330LHBG1_GY_ODR_26Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -680,15 +709,17 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_52Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_12Hz5)
             {
               odr_gy = ASM330LHBG1_GY_ODR_52Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_26Hz)
             {
               odr_gy = ASM330LHBG1_GY_ODR_52Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -698,20 +729,21 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_12Hz5)
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_26Hz)
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_52Hz)
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -739,6 +771,10 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_12Hz5;
             }
+            else
+            {
+              /* No action needed */
+            }
 
             break;
 
@@ -747,10 +783,13 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_26Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_12Hz5)
             {
               odr_gy = ASM330LHBG1_GY_ODR_26Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -760,15 +799,17 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_52Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_12Hz5)
             {
               odr_gy = ASM330LHBG1_GY_ODR_52Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_26Hz)
             {
               odr_gy = ASM330LHBG1_GY_ODR_52Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -778,20 +819,21 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_12Hz5)
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_26Hz)
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
             }
-
             else if (odr_gy == ASM330LHBG1_GY_ODR_52Hz)
             {
               odr_gy = ASM330LHBG1_GY_ODR_104Hz;
+            }
+            else
+            {
+              /* No action needed */
             }
 
             break;
@@ -808,7 +850,7 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
 
   if (ret == 0)
   {
-    ctrl2_g.odr_g = (uint8_t)odr_gy;
+    ctrl2_g.odr_g = (uint8_t)(odr_gy & 0x0F);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL2_G,
                                 (uint8_t *)&ctrl2_g, 1);
   }
@@ -827,8 +869,9 @@ int32_t asm330lhbg1_gy_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_data_rate_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_odr_g_t *val)
 {
-  asm330lhbg1_ctrl2_g_t ctrl2_g;
-  int32_t ret;
+  asm330lhbg1_ctrl2_g_t ctrl2_g = {0};
+  int32_t ret = {0};
+
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL2_G,
                              (uint8_t *)&ctrl2_g, 1);
   if (ret != 0)
@@ -893,14 +936,14 @@ int32_t asm330lhbg1_gy_data_rate_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_block_data_update_set(const stmdev_ctx_t *ctx,
                                           uint8_t val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
 
   if (ret == 0)
   {
-    ctrl3_c.bdu = (uint8_t)val;
+    ctrl3_c.bdu = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL3_C,
                                 (uint8_t *)&ctrl3_c, 1);
   }
@@ -919,8 +962,8 @@ int32_t asm330lhbg1_block_data_update_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_block_data_update_get(const stmdev_ctx_t *ctx,
                                           uint8_t *val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
   if (ret != 0)
@@ -945,14 +988,14 @@ int32_t asm330lhbg1_block_data_update_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_offset_weight_set(const stmdev_ctx_t *ctx,
                                          asm330lhbg1_usr_off_w_t val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
 
   if (ret == 0)
   {
-    ctrl6_c.usr_off_w = (uint8_t)val;
+    ctrl6_c.usr_off_w = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL6_C,
                                 (uint8_t *)&ctrl6_c, 1);
   }
@@ -972,8 +1015,8 @@ int32_t asm330lhbg1_xl_offset_weight_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_offset_weight_get(const stmdev_ctx_t *ctx,
                                          asm330lhbg1_usr_off_w_t *val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
   if (ret != 0)
@@ -1010,8 +1053,8 @@ int32_t asm330lhbg1_xl_offset_weight_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_power_mode_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_xl_hm_mode_t val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
 
@@ -1036,8 +1079,8 @@ int32_t asm330lhbg1_xl_power_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_power_mode_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_xl_hm_mode_t *val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
   if (ret != 0)
@@ -1074,14 +1117,14 @@ int32_t asm330lhbg1_xl_power_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_power_mode_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_g_hm_mode_t val)
 {
-  asm330lhbg1_ctrl7_g_t ctrl7_g;
-  int32_t ret;
+  asm330lhbg1_ctrl7_g_t ctrl7_g = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL7_G,
                              (uint8_t *)&ctrl7_g, 1);
 
   if (ret == 0)
   {
-    ctrl7_g.g_hm_mode = (uint8_t)val;
+    ctrl7_g.g_hm_mode = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL7_G,
                                 (uint8_t *)&ctrl7_g, 1);
   }
@@ -1100,8 +1143,8 @@ int32_t asm330lhbg1_gy_power_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_power_mode_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_g_hm_mode_t *val)
 {
-  asm330lhbg1_ctrl7_g_t ctrl7_g;
-  int32_t ret;
+  asm330lhbg1_ctrl7_g_t ctrl7_g = {0};
+  int32_t ret = {0};
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL7_G,
                              (uint8_t *)&ctrl7_g, 1);
   if (ret != 0)
@@ -1140,7 +1183,7 @@ int32_t asm330lhbg1_gy_power_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_all_sources_get(const stmdev_ctx_t *ctx,
                                     asm330lhbg1_all_sources_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_ALL_INT_SRC,
                              (uint8_t *)&val->all_int_src, 1);
@@ -1212,7 +1255,7 @@ exit:
 int32_t asm330lhbg1_status_reg_get(const stmdev_ctx_t *ctx,
                                    asm330lhbg1_status_reg_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_STATUS_REG, (uint8_t *) val, 1);
 
@@ -1230,8 +1273,8 @@ int32_t asm330lhbg1_status_reg_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_flag_data_ready_get(const stmdev_ctx_t *ctx,
                                            uint8_t *val)
 {
-  asm330lhbg1_status_reg_t status_reg;
-  int32_t ret;
+  asm330lhbg1_status_reg_t status_reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_STATUS_REG,
                              (uint8_t *)&status_reg, 1);
@@ -1256,8 +1299,8 @@ int32_t asm330lhbg1_xl_flag_data_ready_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_flag_data_ready_get(const stmdev_ctx_t *ctx,
                                            uint8_t *val)
 {
-  asm330lhbg1_status_reg_t status_reg;
-  int32_t ret;
+  asm330lhbg1_status_reg_t status_reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_STATUS_REG,
                              (uint8_t *)&status_reg, 1);
@@ -1282,8 +1325,8 @@ int32_t asm330lhbg1_gy_flag_data_ready_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_temp_flag_data_ready_get(const stmdev_ctx_t *ctx,
                                              uint8_t *val)
 {
-  asm330lhbg1_status_reg_t status_reg;
-  int32_t ret;
+  asm330lhbg1_status_reg_t status_reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_STATUS_REG,
                              (uint8_t *)&status_reg, 1);
@@ -1308,8 +1351,8 @@ int32_t asm330lhbg1_temp_flag_data_ready_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_boot_device_status_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_status_reg_t status_reg;
-  int32_t ret;
+  asm330lhbg1_status_reg_t status_reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_STATUS_REG,
                              (uint8_t *)&status_reg, 1);
@@ -1334,11 +1377,11 @@ int32_t asm330lhbg1_boot_device_status_get(const stmdev_ctx_t *ctx, uint8_t *val
   *
   */
 int32_t asm330lhbg1_xl_usr_offset_x_set(const stmdev_ctx_t *ctx,
-                                        int8_t *buff)
+                                        int8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_X_OFS_USR, buff, 1);
+  ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_X_OFS_USR, (uint8_t *)val, 1);
 
   return ret;
 }
@@ -1354,11 +1397,11 @@ int32_t asm330lhbg1_xl_usr_offset_x_set(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_xl_usr_offset_x_get(const stmdev_ctx_t *ctx,
-                                        int8_t *buff)
+                                        int8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_X_OFS_USR, buff, 1);
+  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_X_OFS_USR, (uint8_t *)val, 1);
 
   return ret;
 }
@@ -1374,11 +1417,11 @@ int32_t asm330lhbg1_xl_usr_offset_x_get(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_xl_usr_offset_y_set(const stmdev_ctx_t *ctx,
-                                        int8_t *buff)
+                                        int8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_Y_OFS_USR, buff, 1);
+  ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_Y_OFS_USR, (uint8_t *)val, 1);
 
   return ret;
 }
@@ -1394,11 +1437,11 @@ int32_t asm330lhbg1_xl_usr_offset_y_set(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_xl_usr_offset_y_get(const stmdev_ctx_t *ctx,
-                                        int8_t *buff)
+                                        int8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_Y_OFS_USR, buff, 1);
+  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_Y_OFS_USR, (uint8_t *)val, 1);
 
   return ret;
 }
@@ -1414,11 +1457,11 @@ int32_t asm330lhbg1_xl_usr_offset_y_get(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_xl_usr_offset_z_set(const stmdev_ctx_t *ctx,
-                                        int8_t *buff)
+                                        int8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_Z_OFS_USR, buff, 1);
+  ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_Z_OFS_USR, (uint8_t *)val, 1);
 
   return ret;
 }
@@ -1434,11 +1477,11 @@ int32_t asm330lhbg1_xl_usr_offset_z_set(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_xl_usr_offset_z_get(const stmdev_ctx_t *ctx,
-                                        int8_t *buff)
+                                        int8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_Z_OFS_USR, buff, 1);
+  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_Z_OFS_USR, (uint8_t *)val, 1);
 
   return ret;
 }
@@ -1453,15 +1496,15 @@ int32_t asm330lhbg1_xl_usr_offset_z_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_xl_usr_offset_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl7_g_t ctrl7_g;
-  int32_t ret;
+  asm330lhbg1_ctrl7_g_t ctrl7_g = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL7_G,
                              (uint8_t *)&ctrl7_g, 1);
 
   if (ret == 0)
   {
-    ctrl7_g.usr_off_on_out = (uint8_t)val;
+    ctrl7_g.usr_off_on_out = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL7_G,
                                 (uint8_t *)&ctrl7_g, 1);
   }
@@ -1479,8 +1522,8 @@ int32_t asm330lhbg1_xl_usr_offset_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_xl_usr_offset_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl7_g_t ctrl7_g;
-  int32_t ret;
+  asm330lhbg1_ctrl7_g_t ctrl7_g = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL7_G,
                              (uint8_t *)&ctrl7_g, 1);
@@ -1516,7 +1559,7 @@ int32_t asm330lhbg1_xl_usr_offset_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_timestamp_rst(const stmdev_ctx_t *ctx)
 {
-  uint8_t rst_val = 0xAA;
+  uint8_t rst_val = 0xAAU;
   return asm330lhbg1_write_reg(ctx, ASM330LHBG1_TIMESTAMP2, &rst_val, 1);
 }
 
@@ -1530,15 +1573,15 @@ int32_t asm330lhbg1_timestamp_rst(const stmdev_ctx_t *ctx)
   */
 int32_t asm330lhbg1_timestamp_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl10_c_t ctrl10_c;
-  int32_t ret;
+  asm330lhbg1_ctrl10_c_t ctrl10_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL10_C,
                              (uint8_t *)&ctrl10_c, 1);
 
   if (ret == 0)
   {
-    ctrl10_c.timestamp_en = (uint8_t)val;
+    ctrl10_c.timestamp_en = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL10_C,
                                 (uint8_t *)&ctrl10_c, 1);
   }
@@ -1556,8 +1599,8 @@ int32_t asm330lhbg1_timestamp_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_timestamp_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl10_c_t ctrl10_c;
-  int32_t ret;
+  asm330lhbg1_ctrl10_c_t ctrl10_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL10_C,
                              (uint8_t *)&ctrl10_c, 1);
@@ -1583,8 +1626,8 @@ int32_t asm330lhbg1_timestamp_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_timestamp_raw_get(const stmdev_ctx_t *ctx, uint32_t *val)
 {
-  uint8_t buff[4];
-  int32_t ret;
+  uint8_t buff[4] = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_TIMESTAMP0, buff, 4);
   if (ret != 0)
@@ -1623,15 +1666,15 @@ int32_t asm330lhbg1_timestamp_raw_get(const stmdev_ctx_t *ctx, uint32_t *val)
 int32_t asm330lhbg1_rounding_mode_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_rounding_t val)
 {
-  asm330lhbg1_ctrl5_c_t ctrl5_c;
-  int32_t ret;
+  asm330lhbg1_ctrl5_c_t ctrl5_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL5_C,
                              (uint8_t *)&ctrl5_c, 1);
 
   if (ret == 0)
   {
-    ctrl5_c.rounding = (uint8_t)val;
+    ctrl5_c.rounding = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL5_C,
                                 (uint8_t *)&ctrl5_c, 1);
   }
@@ -1650,8 +1693,8 @@ int32_t asm330lhbg1_rounding_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_rounding_mode_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_rounding_t *val)
 {
-  asm330lhbg1_ctrl5_c_t ctrl5_c;
-  int32_t ret;
+  asm330lhbg1_ctrl5_c_t ctrl5_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL5_C,
                              (uint8_t *)&ctrl5_c, 1);
@@ -1699,8 +1742,8 @@ int32_t asm330lhbg1_rounding_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_temperature_raw_get(const stmdev_ctx_t *ctx,
                                         int16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_OUT_TEMP_L, buff, 2);
   if (ret != 0)
@@ -1708,8 +1751,7 @@ int32_t asm330lhbg1_temperature_raw_get(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  *val = (int16_t)buff[1];
-  *val = (*val * 256) + (int16_t)buff[0];
+  *val = (int16_t)(((uint16_t)buff[1] << 8) + buff[0]);
 
   return ret;
 }
@@ -1726,8 +1768,8 @@ int32_t asm330lhbg1_temperature_raw_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_angular_rate_raw_get(const stmdev_ctx_t *ctx,
                                          int16_t *val)
 {
-  uint8_t buff[6];
-  int32_t ret;
+  uint8_t buff[6] = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_OUTX_L_G, buff, 6);
   if (ret != 0)
@@ -1735,12 +1777,9 @@ int32_t asm330lhbg1_angular_rate_raw_get(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  val[0] = (int16_t)buff[1];
-  val[0] = (val[0] * 256) + (int16_t)buff[0];
-  val[1] = (int16_t)buff[3];
-  val[1] = (val[1] * 256) + (int16_t)buff[2];
-  val[2] = (int16_t)buff[5];
-  val[2] = (val[2] * 256) + (int16_t)buff[4];
+  val[0] = (int16_t)(((uint16_t)buff[1] << 8) + buff[0]);
+  val[1] = (int16_t)(((uint16_t)buff[3] << 8) + buff[2]);
+  val[2] = (int16_t)(((uint16_t)buff[5] << 8) + buff[4]);
 
   return ret;
 }
@@ -1757,8 +1796,8 @@ int32_t asm330lhbg1_angular_rate_raw_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_acceleration_raw_get(const stmdev_ctx_t *ctx,
                                          int16_t *val)
 {
-  uint8_t buff[6];
-  int32_t ret;
+  uint8_t buff[6] = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_OUTX_L_A, buff, 6);
   if (ret != 0)
@@ -1766,12 +1805,9 @@ int32_t asm330lhbg1_acceleration_raw_get(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  val[0] = (int16_t)buff[1];
-  val[0] = (val[0] * 256) + (int16_t)buff[0];
-  val[1] = (int16_t)buff[3];
-  val[1] = (val[1] * 256) + (int16_t)buff[2];
-  val[2] = (int16_t)buff[5];
-  val[2] = (val[2] * 256) + (int16_t)buff[4];
+  val[0] = (int16_t)(((uint16_t)buff[1] << 8) + buff[0]);
+  val[1] = (int16_t)(((uint16_t)buff[3] << 8) + buff[2]);
+  val[2] = (int16_t)(((uint16_t)buff[5] << 8) + buff[4]);
 
   return ret;
 }
@@ -1784,11 +1820,11 @@ int32_t asm330lhbg1_acceleration_raw_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t asm330lhbg1_fifo_out_raw_get(const stmdev_ctx_t *ctx, uint8_t *buff)
+int32_t asm330lhbg1_fifo_out_raw_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_DATA_OUT_X_L, buff, 6);
+  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_DATA_OUT_X_L, val, 6);
 
   return ret;
 }
@@ -1817,8 +1853,8 @@ int32_t asm330lhbg1_fifo_out_raw_get(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t asm330lhbg1_odr_cal_reg_set(const stmdev_ctx_t *ctx, int8_t val)
 {
-  asm330lhbg1_internal_freq_fine_t internal_freq_fine;
-  int32_t ret;
+  asm330lhbg1_internal_freq_fine_t internal_freq_fine = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INTERNAL_FREQ_FINE,
                              (uint8_t *)&internal_freq_fine, 1);
@@ -1843,8 +1879,8 @@ int32_t asm330lhbg1_odr_cal_reg_set(const stmdev_ctx_t *ctx, int8_t val)
   */
 int32_t asm330lhbg1_odr_cal_reg_get(const stmdev_ctx_t *ctx, int8_t *val)
 {
-  asm330lhbg1_internal_freq_fine_t internal_freq_fine;
-  int32_t ret;
+  asm330lhbg1_internal_freq_fine_t internal_freq_fine = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INTERNAL_FREQ_FINE,
                              (uint8_t *)&internal_freq_fine, 1);
@@ -1870,15 +1906,16 @@ int32_t asm330lhbg1_odr_cal_reg_get(const stmdev_ctx_t *ctx, int8_t *val)
 int32_t asm330lhbg1_mem_bank_set(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_reg_access_t val)
 {
-  asm330lhbg1_func_cfg_access_t func_cfg_access;
-  int32_t ret;
+  asm330lhbg1_func_cfg_access_t func_cfg_access = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FUNC_CFG_ACCESS,
                              (uint8_t *)&func_cfg_access, 1);
 
   if (ret == 0)
   {
-    func_cfg_access.reg_access = (uint8_t)val;
+
+    func_cfg_access.reg_access = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FUNC_CFG_ACCESS,
                                 (uint8_t *)&func_cfg_access, 1);
   }
@@ -1898,8 +1935,8 @@ int32_t asm330lhbg1_mem_bank_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_mem_bank_get(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_reg_access_t *val)
 {
-  asm330lhbg1_func_cfg_access_t func_cfg_access;
-  int32_t ret;
+  asm330lhbg1_func_cfg_access_t func_cfg_access = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FUNC_CFG_ACCESS,
                              (uint8_t *)&func_cfg_access, 1);
@@ -1954,13 +1991,13 @@ int32_t asm330lhbg1_ln_pg_write_byte(const stmdev_ctx_t *ctx, uint16_t add,
 int32_t asm330lhbg1_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t add,
                                 uint8_t *buf, uint8_t len)
 {
-  asm330lhbg1_page_rw_t page_rw;
-  asm330lhbg1_page_sel_t page_sel;
-  asm330lhbg1_page_address_t page_address;
-  uint8_t msb;
-  uint8_t lsb;
-  int32_t ret;
-  uint8_t i ;
+  asm330lhbg1_page_rw_t page_rw = {0};
+  asm330lhbg1_page_sel_t page_sel = {0};
+  asm330lhbg1_page_address_t page_address = {0};
+  uint8_t msb = {0};
+  uint8_t lsb = {0};
+  int32_t ret = {0};
+  uint8_t i = {0};
 
   msb = (uint8_t)((add >> 8) & 0x0FU);
   lsb = (uint8_t)(add - (msb * 256U));
@@ -1989,7 +2026,7 @@ int32_t asm330lhbg1_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t add,
   {
     goto exit;
   }
-  page_sel.page_sel = msb;
+  page_sel.page_sel = (uint8_t)(msb & 0x0F);
   page_sel.not_used_01 = 1;
   ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_PAGE_SEL,
                               (uint8_t *)&page_sel, 1);
@@ -2028,7 +2065,7 @@ int32_t asm330lhbg1_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t add,
         goto exit;
       }
 
-      page_sel.page_sel = msb;
+      page_sel.page_sel = (uint8_t)(msb & 0x0F);
       page_sel.not_used_01 = 1; // Default value
       ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_PAGE_SEL,
                                   (uint8_t *)&page_sel, 1);
@@ -2077,10 +2114,10 @@ exit:
 int32_t asm330lhbg1_ln_pg_read_byte(const stmdev_ctx_t *ctx, uint16_t add,
                                     uint8_t *val)
 {
-  asm330lhbg1_page_rw_t page_rw;
-  asm330lhbg1_page_sel_t page_sel;
-  asm330lhbg1_page_address_t page_address;
-  int32_t ret;
+  asm330lhbg1_page_rw_t page_rw = {0};
+  asm330lhbg1_page_sel_t page_sel = {0};
+  asm330lhbg1_page_address_t page_address = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret != 0)
@@ -2160,15 +2197,15 @@ exit:
 int32_t asm330lhbg1_data_ready_mode_set(const stmdev_ctx_t *ctx,
                                         asm330lhbg1_dataready_pulsed_t val)
 {
-  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
 
   if (ret == 0)
   {
-    counter_bdr_reg1.dataready_pulsed = (uint8_t)val;
+    counter_bdr_reg1.dataready_pulsed = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                                 (uint8_t *)&counter_bdr_reg1, 1);
   }
@@ -2188,8 +2225,8 @@ int32_t asm330lhbg1_data_ready_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_data_ready_mode_get(const stmdev_ctx_t *ctx,
                                         asm330lhbg1_dataready_pulsed_t *val)
 {
-  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
@@ -2224,11 +2261,11 @@ int32_t asm330lhbg1_data_ready_mode_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t asm330lhbg1_device_id_get(const stmdev_ctx_t *ctx, uint8_t *buff)
+int32_t asm330lhbg1_device_id_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WHO_AM_I, buff, 1);
+  ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WHO_AM_I, val, 1);
 
   return ret;
 }
@@ -2243,15 +2280,15 @@ int32_t asm330lhbg1_device_id_get(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t asm330lhbg1_reset_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
 
   if (ret == 0)
   {
-    ctrl3_c.sw_reset = (uint8_t)val;
+    ctrl3_c.sw_reset = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL3_C,
                                 (uint8_t *)&ctrl3_c, 1);
   }
@@ -2269,8 +2306,8 @@ int32_t asm330lhbg1_reset_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_reset_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
@@ -2295,15 +2332,15 @@ int32_t asm330lhbg1_reset_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_auto_increment_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
 
   if (ret == 0)
   {
-    ctrl3_c.if_inc = (uint8_t)val;
+    ctrl3_c.if_inc = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL3_C,
                                 (uint8_t *)&ctrl3_c, 1);
   }
@@ -2322,8 +2359,8 @@ int32_t asm330lhbg1_auto_increment_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_auto_increment_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
@@ -2347,15 +2384,15 @@ int32_t asm330lhbg1_auto_increment_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_boot_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
 
   if (ret == 0)
   {
-    ctrl3_c.boot = (uint8_t)val;
+    ctrl3_c.boot = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL3_C,
                                 (uint8_t *)&ctrl3_c, 1);
   }
@@ -2373,8 +2410,8 @@ int32_t asm330lhbg1_boot_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_boot_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
@@ -2401,15 +2438,15 @@ int32_t asm330lhbg1_boot_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_xl_self_test_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_st_xl_t val)
 {
-  asm330lhbg1_ctrl5_c_t ctrl5_c;
-  int32_t ret;
+  asm330lhbg1_ctrl5_c_t ctrl5_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL5_C,
                              (uint8_t *)&ctrl5_c, 1);
 
   if (ret == 0)
   {
-    ctrl5_c.st_xl = (uint8_t)val;
+    ctrl5_c.st_xl = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL5_C,
                                 (uint8_t *)&ctrl5_c, 1);
   }
@@ -2428,8 +2465,8 @@ int32_t asm330lhbg1_xl_self_test_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_self_test_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_st_xl_t *val)
 {
-  asm330lhbg1_ctrl5_c_t ctrl5_c;
-  int32_t ret;
+  asm330lhbg1_ctrl5_c_t ctrl5_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL5_C,
                              (uint8_t *)&ctrl5_c, 1);
@@ -2471,15 +2508,15 @@ int32_t asm330lhbg1_xl_self_test_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_self_test_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_st_g_t val)
 {
-  asm330lhbg1_ctrl5_c_t ctrl5_c;
-  int32_t ret;
+  asm330lhbg1_ctrl5_c_t ctrl5_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL5_C,
                              (uint8_t *)&ctrl5_c, 1);
 
   if (ret == 0)
   {
-    ctrl5_c.st_g = (uint8_t)val;
+    ctrl5_c.st_g = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL5_C,
                                 (uint8_t *)&ctrl5_c, 1);
   }
@@ -2498,8 +2535,8 @@ int32_t asm330lhbg1_gy_self_test_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_self_test_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_st_g_t *val)
 {
-  asm330lhbg1_ctrl5_c_t ctrl5_c;
-  int32_t ret;
+  asm330lhbg1_ctrl5_c_t ctrl5_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL5_C,
                              (uint8_t *)&ctrl5_c, 1);
@@ -2553,15 +2590,15 @@ int32_t asm330lhbg1_gy_self_test_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_xl_filter_lp2_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl1_xl_t ctrl1_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL1_XL,
                              (uint8_t *)&ctrl1_xl, 1);
 
   if (ret == 0)
   {
-    ctrl1_xl.lpf2_xl_en = (uint8_t)val;
+    ctrl1_xl.lpf2_xl_en = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL1_XL,
                                 (uint8_t *)&ctrl1_xl, 1);
   }
@@ -2579,8 +2616,8 @@ int32_t asm330lhbg1_xl_filter_lp2_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_xl_filter_lp2_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl1_xl_t ctrl1_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL1_XL,
                              (uint8_t *)&ctrl1_xl, 1);
@@ -2605,15 +2642,15 @@ int32_t asm330lhbg1_xl_filter_lp2_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_gy_filter_lp1_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
 
   if (ret == 0)
   {
-    ctrl4_c.lpf1_sel_g = (uint8_t)val;
+    ctrl4_c.lpf1_sel_g = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL4_C,
                                 (uint8_t *)&ctrl4_c, 1);
   }
@@ -2632,8 +2669,8 @@ int32_t asm330lhbg1_gy_filter_lp1_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_gy_filter_lp1_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
@@ -2658,15 +2695,15 @@ int32_t asm330lhbg1_gy_filter_lp1_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_drdy_mask_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
 
   if (ret == 0)
   {
-    ctrl4_c.drdy_mask = (uint8_t)val;
+    ctrl4_c.drdy_mask = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL4_C,
                                 (uint8_t *)&ctrl4_c, 1);
   }
@@ -2685,8 +2722,8 @@ int32_t asm330lhbg1_drdy_mask_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_drdy_mask_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
@@ -2711,15 +2748,15 @@ int32_t asm330lhbg1_drdy_mask_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_gy_lp1_bandwidth_set(const stmdev_ctx_t *ctx,
                                          asm330lhbg1_ftype_t val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
 
   if (ret == 0)
   {
-    ctrl6_c.ftype = (uint8_t)val;
+    ctrl6_c.ftype = (uint8_t)val & 0x07U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL6_C,
                                 (uint8_t *)&ctrl6_c, 1);
   }
@@ -2738,8 +2775,8 @@ int32_t asm330lhbg1_gy_lp1_bandwidth_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_lp1_bandwidth_get(const stmdev_ctx_t *ctx,
                                          asm330lhbg1_ftype_t *val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
@@ -2800,15 +2837,15 @@ int32_t asm330lhbg1_gy_lp1_bandwidth_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_xl_lp2_on_6d_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl8_xl_t ctrl8_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl8_xl_t ctrl8_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL8_XL,
                              (uint8_t *)&ctrl8_xl, 1);
 
   if (ret == 0)
   {
-    ctrl8_xl.low_pass_on_6d = (uint8_t)val;
+    ctrl8_xl.low_pass_on_6d = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL8_XL,
                                 (uint8_t *)&ctrl8_xl, 1);
   }
@@ -2826,8 +2863,8 @@ int32_t asm330lhbg1_xl_lp2_on_6d_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_xl_lp2_on_6d_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl8_xl_t ctrl8_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl8_xl_t ctrl8_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL8_XL,
                              (uint8_t *)&ctrl8_xl, 1);
@@ -2854,8 +2891,8 @@ int32_t asm330lhbg1_xl_hp_path_on_out_set(const stmdev_ctx_t *ctx,
                                           asm330lhbg1_hp_slope_xl_en_t val)
 {
   asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
-  asm330lhbg1_ctrl8_xl_t ctrl8_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl8_xl_t ctrl8_xl = {0};
+  int32_t ret = {0};
   uint8_t is_high_pass = (((uint8_t)val & 0x10) >> 4) == 1 ? 1 : 0;
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL8_XL,
@@ -2866,7 +2903,7 @@ int32_t asm330lhbg1_xl_hp_path_on_out_set(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  ctrl8_xl.hp_slope_xl_en = is_high_pass;
+  ctrl8_xl.hp_slope_xl_en = (uint8_t)is_high_pass & 0x01U;
   ctrl8_xl.hpcf_xl = (uint8_t)val & 0x07U;
   ctrl8_xl.hp_ref_mode_xl = (((uint8_t)val & 0x20U) >> 5);
 
@@ -2881,7 +2918,7 @@ int32_t asm330lhbg1_xl_hp_path_on_out_set(const stmdev_ctx_t *ctx,
       return ret;
     }
 
-    ctrl1_xl.lpf2_xl_en = ((uint8_t)val & 0x80U) >> 7;
+    ctrl1_xl.lpf2_xl_en = ((uint8_t)val >> 7) & 0x01U;
 
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL1_XL,
                                 (uint8_t *)&ctrl1_xl, 1);
@@ -2904,10 +2941,10 @@ int32_t asm330lhbg1_xl_hp_path_on_out_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_hp_path_on_out_get(const stmdev_ctx_t *ctx,
                                           asm330lhbg1_hp_slope_xl_en_t *val)
 {
-  asm330lhbg1_ctrl1_xl_t ctrl1_xl;
-  asm330lhbg1_ctrl8_xl_t ctrl8_xl;
-  int32_t ret;
-  uint8_t is_low_pass = 0;
+  asm330lhbg1_ctrl1_xl_t ctrl1_xl = {0};
+  asm330lhbg1_ctrl8_xl_t ctrl8_xl = {0};
+  int32_t ret = {0};
+  uint8_t is_low_pass = 0u;
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL1_XL,
                              (uint8_t *)&ctrl1_xl, 1);
@@ -2923,50 +2960,50 @@ int32_t asm330lhbg1_xl_hp_path_on_out_get(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  if (ctrl8_xl.hp_slope_xl_en == 0 && ctrl1_xl.lpf2_xl_en == 0)
+  if (ctrl8_xl.hp_slope_xl_en == 0u && ctrl1_xl.lpf2_xl_en == 0u)
   {
     *val = ASM330LHBG1_LP_ODR_DIV_2;
   }
   else
   {
-    is_low_pass = ctrl8_xl.hp_slope_xl_en == 0 ? 1 : 0;
+    is_low_pass = ctrl8_xl.hp_slope_xl_en == 0u ? 1u : 0u;
 
     switch (ctrl8_xl.hpcf_xl)
     {
       case 0x00:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_4 : ASM330LHBG1_SLOPE_ODR_DIV_4;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_4 : ASM330LHBG1_SLOPE_ODR_DIV_4;
         break;
 
       case 0x01:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_10 : ASM330LHBG1_HP_ODR_DIV_10;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_10 : ASM330LHBG1_HP_ODR_DIV_10;
         break;
 
       case 0x02:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_20 : ASM330LHBG1_HP_ODR_DIV_20;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_20 : ASM330LHBG1_HP_ODR_DIV_20;
         break;
 
       case 0x03:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_45 : ASM330LHBG1_HP_ODR_DIV_45;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_45 : ASM330LHBG1_HP_ODR_DIV_45;
         break;
 
       case 0x04:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_100 : ASM330LHBG1_HP_ODR_DIV_100;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_100 : ASM330LHBG1_HP_ODR_DIV_100;
         break;
 
       case 0x05:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_200 : ASM330LHBG1_HP_ODR_DIV_200;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_200 : ASM330LHBG1_HP_ODR_DIV_200;
         break;
 
       case 0x06:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_400 : ASM330LHBG1_HP_ODR_DIV_400;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_400 : ASM330LHBG1_HP_ODR_DIV_400;
         break;
 
       case 0x07:
-        if (is_low_pass)
+        if (is_low_pass == 1u)
         {
           *val = ASM330LHBG1_LP_ODR_DIV_800;
         }
-        else if (ctrl8_xl.hp_ref_mode_xl == 1)
+        else if (ctrl8_xl.hp_ref_mode_xl == 1u)
         {
           // The application note requires the HPCF_XL field to be set to 111
           // in order to enable HP_REF_MODE.
@@ -2979,7 +3016,7 @@ int32_t asm330lhbg1_xl_hp_path_on_out_get(const stmdev_ctx_t *ctx,
         break;
 
       default:
-        *val = is_low_pass ? ASM330LHBG1_LP_ODR_DIV_4 : ASM330LHBG1_SLOPE_ODR_DIV_4;
+        *val = is_low_pass == 1u ? ASM330LHBG1_LP_ODR_DIV_4 : ASM330LHBG1_SLOPE_ODR_DIV_4;
         break;
     }
   }
@@ -3000,15 +3037,15 @@ int32_t asm330lhbg1_xl_hp_path_on_out_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_fast_settling_set(const stmdev_ctx_t *ctx,
                                          uint8_t val)
 {
-  asm330lhbg1_ctrl8_xl_t ctrl8_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl8_xl_t ctrl8_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL8_XL,
                              (uint8_t *)&ctrl8_xl, 1);
 
   if (ret == 0)
   {
-    ctrl8_xl.fastsettl_mode_xl = (uint8_t)val;
+    ctrl8_xl.fastsettl_mode_xl = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL8_XL,
                                 (uint8_t *)&ctrl8_xl, 1);
   }
@@ -3029,8 +3066,8 @@ int32_t asm330lhbg1_xl_fast_settling_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_fast_settling_get(const stmdev_ctx_t *ctx,
                                          uint8_t *val)
 {
-  asm330lhbg1_ctrl8_xl_t ctrl8_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl8_xl_t ctrl8_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL8_XL,
                              (uint8_t *)&ctrl8_xl, 1);
@@ -3056,13 +3093,13 @@ int32_t asm330lhbg1_xl_fast_settling_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_hp_path_internal_set(const stmdev_ctx_t *ctx,
                                             asm330lhbg1_slope_fds_t val)
 {
-  asm330lhbg1_int_cfg0_t int_cfg0;
-  int32_t ret;
+  asm330lhbg1_int_cfg0_t int_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG0, (uint8_t *)&int_cfg0, 1);
   if (ret == 0)
   {
-    int_cfg0.slope_fds = (uint8_t)val;
+    int_cfg0.slope_fds = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_INT_CFG0,
                                 (uint8_t *)&int_cfg0, 1);
   }
@@ -3081,8 +3118,8 @@ int32_t asm330lhbg1_xl_hp_path_internal_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_hp_path_internal_get(const stmdev_ctx_t *ctx,
                                             asm330lhbg1_slope_fds_t *val)
 {
-  asm330lhbg1_int_cfg0_t int_cfg0;
-  int32_t ret;
+  asm330lhbg1_int_cfg0_t int_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG0, (uint8_t *)&int_cfg0, 1);
   if (ret != 0)
@@ -3121,15 +3158,15 @@ int32_t asm330lhbg1_xl_hp_path_internal_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_hp_path_internal_set(const stmdev_ctx_t *ctx,
                                             asm330lhbg1_hpm_g_t val)
 {
-  asm330lhbg1_ctrl7_g_t ctrl7_g;
-  int32_t ret;
+  asm330lhbg1_ctrl7_g_t ctrl7_g = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL7_G,
                              (uint8_t *)&ctrl7_g, 1);
 
   if (ret == 0)
   {
-    ctrl7_g.hp_en_g = (((uint8_t)val & 0x80U) >> 7);
+    ctrl7_g.hp_en_g = ((uint8_t)val >> 7) & 0x01U;
     ctrl7_g.hpm_g = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL7_G,
                                 (uint8_t *)&ctrl7_g, 1);
@@ -3150,8 +3187,8 @@ int32_t asm330lhbg1_gy_hp_path_internal_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_gy_hp_path_internal_get(const stmdev_ctx_t *ctx,
                                             asm330lhbg1_hpm_g_t *val)
 {
-  asm330lhbg1_ctrl7_g_t ctrl7_g;
-  int32_t ret;
+  asm330lhbg1_ctrl7_g_t ctrl7_g = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL7_G,
                              (uint8_t *)&ctrl7_g, 1);
@@ -3214,15 +3251,15 @@ int32_t asm330lhbg1_gy_hp_path_internal_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_sdo_sa0_mode_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_sdo_pu_en_t val)
 {
-  asm330lhbg1_pin_ctrl_t pin_ctrl;
-  int32_t ret;
+  asm330lhbg1_pin_ctrl_t pin_ctrl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_PIN_CTRL,
                              (uint8_t *)&pin_ctrl, 1);
 
   if (ret == 0)
   {
-    pin_ctrl.sdo_pu_en = (uint8_t)val;
+    pin_ctrl.sdo_pu_en = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_PIN_CTRL,
                                 (uint8_t *)&pin_ctrl, 1);
   }
@@ -3241,8 +3278,8 @@ int32_t asm330lhbg1_sdo_sa0_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_sdo_sa0_mode_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_sdo_pu_en_t *val)
 {
-  asm330lhbg1_pin_ctrl_t pin_ctrl;
-  int32_t ret;
+  asm330lhbg1_pin_ctrl_t pin_ctrl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_PIN_CTRL,
                              (uint8_t *)&pin_ctrl, 1);
@@ -3280,15 +3317,15 @@ int32_t asm330lhbg1_sdo_sa0_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_int1_mode_set(const stmdev_ctx_t *ctx,
                                   asm330lhbg1_pd_dis_int1_t val)
 {
-  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb;
-  int32_t ret;
+  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_I3C_BUS_AVB,
                              (uint8_t *)&i3c_bus_avb, 1);
 
   if (ret == 0)
   {
-    i3c_bus_avb.pd_dis_int1 = (uint8_t)val;
+    i3c_bus_avb.pd_dis_int1 = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_I3C_BUS_AVB,
                                 (uint8_t *)&i3c_bus_avb, 1);
   }
@@ -3307,8 +3344,8 @@ int32_t asm330lhbg1_int1_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_int1_mode_get(const stmdev_ctx_t *ctx,
                                   asm330lhbg1_pd_dis_int1_t *val)
 {
-  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb;
-  int32_t ret;
+  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_I3C_BUS_AVB,
                              (uint8_t *)&i3c_bus_avb, 1);
@@ -3346,15 +3383,15 @@ int32_t asm330lhbg1_int1_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_spi_mode_set(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_sim_t val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
 
   if (ret == 0)
   {
-    ctrl3_c.sim = (uint8_t)val;
+    ctrl3_c.sim = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL3_C,
                                 (uint8_t *)&ctrl3_c, 1);
   }
@@ -3373,8 +3410,8 @@ int32_t asm330lhbg1_spi_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_spi_mode_get(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_sim_t *val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
@@ -3412,15 +3449,15 @@ int32_t asm330lhbg1_spi_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_i2c_interface_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_i2c_disable_t val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
 
   if (ret == 0)
   {
-    ctrl4_c.i2c_disable = (uint8_t)val;
+    ctrl4_c.i2c_disable = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL4_C,
                                 (uint8_t *)&ctrl4_c, 1);
   }
@@ -3439,8 +3476,8 @@ int32_t asm330lhbg1_i2c_interface_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_i2c_interface_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_i2c_disable_t *val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
@@ -3478,15 +3515,15 @@ int32_t asm330lhbg1_i2c_interface_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_i3c_disable_set(const stmdev_ctx_t *ctx,
                                     asm330lhbg1_i3c_disable_t val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL, (uint8_t *)&ctrl9_xl, 1);
 
   if (ret == 0)
   {
-    ctrl9_xl.i3c_disable = ((uint8_t)val & 0x80U) >> 7;
+    ctrl9_xl.i3c_disable = ((uint8_t)val >> 7) & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL9_XL,
                                 (uint8_t *)&ctrl9_xl, 1);
   }
@@ -3518,9 +3555,9 @@ int32_t asm330lhbg1_i3c_disable_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_i3c_disable_get(const stmdev_ctx_t *ctx,
                                     asm330lhbg1_i3c_disable_t *val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  asm330lhbg1_i3c_bus_avb_t i3c_bus_avb = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL, (uint8_t *)&ctrl9_xl, 1);
 
@@ -3586,9 +3623,9 @@ int32_t asm330lhbg1_i3c_disable_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_pin_int1_route_set(const stmdev_ctx_t *ctx,
                                        asm330lhbg1_pin_int1_route_t *val)
 {
-  asm330lhbg1_pin_int2_route_t pin_int2_route;
-  asm330lhbg1_int_cfg1_t int_cfg1;
-  int32_t ret;
+  asm330lhbg1_pin_int2_route_t pin_int2_route = {0};
+  asm330lhbg1_int_cfg1_t int_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret != 0)
@@ -3724,7 +3761,7 @@ exit:
 int32_t asm330lhbg1_pin_int1_route_get(const stmdev_ctx_t *ctx,
                                        asm330lhbg1_pin_int1_route_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret != 0)
@@ -3783,9 +3820,9 @@ exit:
 int32_t asm330lhbg1_pin_int2_route_set(const stmdev_ctx_t *ctx,
                                        asm330lhbg1_pin_int2_route_t *val)
 {
-  asm330lhbg1_pin_int1_route_t pin_int1_route;
-  asm330lhbg1_int_cfg1_t int_cfg1;
-  int32_t ret;
+  asm330lhbg1_pin_int1_route_t pin_int1_route = {0};
+  asm330lhbg1_int_cfg1_t int_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret != 0)
@@ -3916,7 +3953,7 @@ exit:
 int32_t asm330lhbg1_pin_int2_route_get(const stmdev_ctx_t *ctx,
                                        asm330lhbg1_pin_int2_route_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret != 0)
@@ -3974,15 +4011,15 @@ exit:
 int32_t asm330lhbg1_pin_mode_set(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_pp_od_t val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
 
   if (ret == 0)
   {
-    ctrl3_c.pp_od = (uint8_t)val;
+    ctrl3_c.pp_od = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL3_C,
                                 (uint8_t *)&ctrl3_c, 1);
   }
@@ -4001,8 +4038,8 @@ int32_t asm330lhbg1_pin_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_pin_mode_get(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_pp_od_t *val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
@@ -4040,15 +4077,15 @@ int32_t asm330lhbg1_pin_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_pin_polarity_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_h_lactive_t val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
 
   if (ret == 0)
   {
-    ctrl3_c.h_lactive = (uint8_t)val;
+    ctrl3_c.h_lactive = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL3_C,
                                 (uint8_t *)&ctrl3_c, 1);
   }
@@ -4067,8 +4104,8 @@ int32_t asm330lhbg1_pin_polarity_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_pin_polarity_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_h_lactive_t *val)
 {
-  asm330lhbg1_ctrl3_c_t ctrl3_c;
-  int32_t ret;
+  asm330lhbg1_ctrl3_c_t ctrl3_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL3_C,
                              (uint8_t *)&ctrl3_c, 1);
@@ -4105,15 +4142,15 @@ int32_t asm330lhbg1_pin_polarity_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_all_on_int1_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
 
   if (ret == 0)
   {
-    ctrl4_c.int2_on_int1 = (uint8_t)val;
+    ctrl4_c.int2_on_int1 = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL4_C,
                                 (uint8_t *)&ctrl4_c, 1);
   }
@@ -4131,8 +4168,8 @@ int32_t asm330lhbg1_all_on_int1_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_all_on_int1_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
@@ -4157,9 +4194,9 @@ int32_t asm330lhbg1_all_on_int1_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_int_notification_set(const stmdev_ctx_t *ctx,
                                          asm330lhbg1_lir_t val)
 {
-  asm330lhbg1_int_cfg0_t int_cfg0;
-  asm330lhbg1_page_rw_t page_rw;
-  int32_t ret;
+  asm330lhbg1_int_cfg0_t int_cfg0 = {0};
+  asm330lhbg1_page_rw_t page_rw = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG0, (uint8_t *)&int_cfg0, 1);
   if (ret != 0)
@@ -4185,7 +4222,7 @@ int32_t asm330lhbg1_int_notification_set(const stmdev_ctx_t *ctx,
   {
     goto exit;
   }
-  page_rw.emb_func_lir = ((uint8_t)val & 0x02U) >> 1;
+  page_rw.emb_func_lir = ((uint8_t)val >> 1) & 0x01U;
   ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_PAGE_RW, (uint8_t *)&page_rw, 1);
 
 exit:
@@ -4204,9 +4241,9 @@ exit:
 int32_t asm330lhbg1_int_notification_get(const stmdev_ctx_t *ctx,
                                          asm330lhbg1_lir_t *val)
 {
-  asm330lhbg1_int_cfg0_t int_cfg0;
-  asm330lhbg1_page_rw_t page_rw;
-  int32_t ret;
+  asm330lhbg1_int_cfg0_t int_cfg0 = {0};
+  asm330lhbg1_page_rw_t page_rw = {0};
+  int32_t ret = {0};
 
   *val = ASM330LHBG1_ALL_INT_PULSED;
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG0, (uint8_t *)&int_cfg0, 1);
@@ -4273,15 +4310,15 @@ int32_t asm330lhbg1_int_notification_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_wkup_ths_weight_set(const stmdev_ctx_t *ctx,
                                         asm330lhbg1_wake_ths_w_t val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
 
   if (ret == 0)
   {
-    wake_up_dur.wake_ths_w = (uint8_t)val;
+    wake_up_dur.wake_ths_w = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                                 (uint8_t *)&wake_up_dur, 1);
   }
@@ -4302,8 +4339,8 @@ int32_t asm330lhbg1_wkup_ths_weight_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_wkup_ths_weight_get(const stmdev_ctx_t *ctx,
                                         asm330lhbg1_wake_ths_w_t *val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
@@ -4341,15 +4378,15 @@ int32_t asm330lhbg1_wkup_ths_weight_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_wkup_threshold_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_wake_up_ths_t wake_up_ths;
-  int32_t ret;
+  asm330lhbg1_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_THS,
                              (uint8_t *)&wake_up_ths, 1);
 
   if (ret == 0)
   {
-    wake_up_ths.wk_ths = (uint8_t)val;
+    wake_up_ths.wk_ths = (uint8_t)(val & 0x3F);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_WAKE_UP_THS,
                                 (uint8_t *)&wake_up_ths, 1);
   }
@@ -4368,8 +4405,8 @@ int32_t asm330lhbg1_wkup_threshold_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_wkup_threshold_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_wake_up_ths_t wake_up_ths;
-  int32_t ret;
+  asm330lhbg1_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_THS,
                              (uint8_t *)&wake_up_ths, 1);
@@ -4394,15 +4431,15 @@ int32_t asm330lhbg1_wkup_threshold_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_xl_usr_offset_on_wkup_set(const stmdev_ctx_t *ctx,
                                               uint8_t val)
 {
-  asm330lhbg1_wake_up_ths_t wake_up_ths;
-  int32_t ret;
+  asm330lhbg1_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_THS,
                              (uint8_t *)&wake_up_ths, 1);
 
   if (ret == 0)
   {
-    wake_up_ths.usr_off_on_wu = (uint8_t)val;
+    wake_up_ths.usr_off_on_wu = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_WAKE_UP_THS,
                                 (uint8_t *)&wake_up_ths, 1);
   }
@@ -4421,8 +4458,8 @@ int32_t asm330lhbg1_xl_usr_offset_on_wkup_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_xl_usr_offset_on_wkup_get(const stmdev_ctx_t *ctx,
                                               uint8_t *val)
 {
-  asm330lhbg1_wake_up_ths_t wake_up_ths;
-  int32_t ret;
+  asm330lhbg1_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_THS,
                              (uint8_t *)&wake_up_ths, 1);
@@ -4446,15 +4483,15 @@ int32_t asm330lhbg1_xl_usr_offset_on_wkup_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_wkup_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
 
   if (ret == 0)
   {
-    wake_up_dur.wake_dur = (uint8_t)val;
+    wake_up_dur.wake_dur = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                                 (uint8_t *)&wake_up_dur, 1);
   }
@@ -4472,8 +4509,8 @@ int32_t asm330lhbg1_wkup_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_wkup_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
@@ -4510,15 +4547,15 @@ int32_t asm330lhbg1_wkup_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_gy_sleep_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
 
   if (ret == 0)
   {
-    ctrl4_c.sleep_g = (uint8_t)val;
+    ctrl4_c.sleep_g = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL4_C,
                                 (uint8_t *)&ctrl4_c, 1);
   }
@@ -4536,8 +4573,8 @@ int32_t asm330lhbg1_gy_sleep_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_gy_sleep_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ctrl4_c_t ctrl4_c;
-  int32_t ret;
+  asm330lhbg1_ctrl4_c_t ctrl4_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL4_C,
                              (uint8_t *)&ctrl4_c, 1);
@@ -4564,13 +4601,13 @@ int32_t asm330lhbg1_gy_sleep_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_act_pin_notification_set(const stmdev_ctx_t *ctx,
                                              asm330lhbg1_sleep_status_on_int_t val)
 {
-  asm330lhbg1_int_cfg0_t int_cfg0;
-  int32_t ret;
+  asm330lhbg1_int_cfg0_t int_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG0, (uint8_t *)&int_cfg0, 1);
   if (ret == 0)
   {
-    int_cfg0. sleep_status_on_int = (uint8_t)val;
+    int_cfg0. sleep_status_on_int = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_INT_CFG0,
                                 (uint8_t *)&int_cfg0, 1);
   }
@@ -4592,8 +4629,8 @@ int32_t asm330lhbg1_act_pin_notification_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_act_pin_notification_get(const stmdev_ctx_t *ctx,
                                              asm330lhbg1_sleep_status_on_int_t *val)
 {
-  asm330lhbg1_int_cfg0_t int_cfg0;
-  int32_t ret;
+  asm330lhbg1_int_cfg0_t int_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG0, (uint8_t *)&int_cfg0, 1);
   if (ret != 0)
@@ -4631,13 +4668,13 @@ int32_t asm330lhbg1_act_pin_notification_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_act_mode_set(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_inact_en_t val)
 {
-  asm330lhbg1_int_cfg1_t int_cfg1;
-  int32_t ret;
+  asm330lhbg1_int_cfg1_t int_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG1, (uint8_t *)&int_cfg1, 1);
   if (ret == 0)
   {
-    int_cfg1.inact_en = (uint8_t)val;
+    int_cfg1.inact_en = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_INT_CFG1, (uint8_t *)&int_cfg1, 1);
   }
 
@@ -4655,8 +4692,8 @@ int32_t asm330lhbg1_act_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_act_mode_get(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_inact_en_t *val)
 {
-  asm330lhbg1_int_cfg1_t int_cfg1;
-  int32_t ret;
+  asm330lhbg1_int_cfg1_t int_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_INT_CFG1, (uint8_t *)&int_cfg1, 1);
   if (ret != 0)
@@ -4700,15 +4737,15 @@ int32_t asm330lhbg1_act_mode_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_act_sleep_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
 
   if (ret == 0)
   {
-    wake_up_dur.sleep_dur = (uint8_t)val;
+    wake_up_dur.sleep_dur = (uint8_t)(val & 0x0F);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                                 (uint8_t *)&wake_up_dur, 1);
   }
@@ -4726,8 +4763,8 @@ int32_t asm330lhbg1_act_sleep_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_act_sleep_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
@@ -4765,15 +4802,15 @@ int32_t asm330lhbg1_act_sleep_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_6d_threshold_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_sixd_ths_t val)
 {
-  asm330lhbg1_ths_6d_t ths_6d;
-  int32_t ret;
+  asm330lhbg1_ths_6d_t ths_6d = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_THS_6D,
                              (uint8_t *)&ths_6d, 1);
 
   if (ret == 0)
   {
-    ths_6d.sixd_ths = (uint8_t)val;
+    ths_6d.sixd_ths = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_THS_6D,
                                 (uint8_t *)&ths_6d, 1);
   }
@@ -4792,8 +4829,8 @@ int32_t asm330lhbg1_6d_threshold_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_6d_threshold_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_sixd_ths_t *val)
 {
-  asm330lhbg1_ths_6d_t ths_6d;
-  int32_t ret;
+  asm330lhbg1_ths_6d_t ths_6d = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_THS_6D,
                              (uint8_t *)&ths_6d, 1);
@@ -4838,15 +4875,15 @@ int32_t asm330lhbg1_6d_threshold_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_4d_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ths_6d_t ths_6d;
-  int32_t ret;
+  asm330lhbg1_ths_6d_t ths_6d = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_THS_6D,
                              (uint8_t *)&ths_6d, 1);
 
   if (ret == 0)
   {
-    ths_6d.d4d_en = (uint8_t)val;
+    ths_6d.d4d_en = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_THS_6D,
                                 (uint8_t *)&ths_6d, 1);
   }
@@ -4864,8 +4901,8 @@ int32_t asm330lhbg1_4d_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_4d_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_ths_6d_t ths_6d;
-  int32_t ret;
+  asm330lhbg1_ths_6d_t ths_6d = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_THS_6D,
                              (uint8_t *)&ths_6d, 1);
@@ -4903,15 +4940,15 @@ int32_t asm330lhbg1_4d_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_ff_threshold_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_ff_ths_t val)
 {
-  asm330lhbg1_free_fall_t free_fall;
-  int32_t ret;
+  asm330lhbg1_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FREE_FALL,
                              (uint8_t *)&free_fall, 1);
 
   if (ret == 0)
   {
-    free_fall.ff_ths = (uint8_t)val;
+    free_fall.ff_ths = (uint8_t)val & 0x07U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FREE_FALL,
                                 (uint8_t *)&free_fall, 1);
   }
@@ -4930,8 +4967,8 @@ int32_t asm330lhbg1_ff_threshold_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_ff_threshold_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_ff_ths_t *val)
 {
-  asm330lhbg1_free_fall_t free_fall;
-  int32_t ret;
+  asm330lhbg1_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FREE_FALL,
                              (uint8_t *)&free_fall, 1);
@@ -4992,16 +5029,16 @@ int32_t asm330lhbg1_ff_threshold_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_ff_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  asm330lhbg1_free_fall_t free_fall;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  asm330lhbg1_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
 
   if (ret == 0)
   {
-    wake_up_dur.ff_dur = (val & 0x20U) >> 5;
+    wake_up_dur.ff_dur = (val >> 5) & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                                 (uint8_t *)&wake_up_dur, 1);
   }
@@ -5032,9 +5069,9 @@ int32_t asm330lhbg1_ff_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_ff_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_wake_up_dur_t wake_up_dur;
-  asm330lhbg1_free_fall_t free_fall;
-  int32_t ret;
+  asm330lhbg1_wake_up_dur_t wake_up_dur = {0};
+  asm330lhbg1_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_WAKE_UP_DUR,
                              (uint8_t *)&wake_up_dur, 1);
@@ -5049,7 +5086,7 @@ int32_t asm330lhbg1_ff_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
     return ret;
   }
 
-  *val = (wake_up_dur.ff_dur << 5) + free_fall.ff_dur;
+  *val = (uint8_t)((wake_up_dur.ff_dur << 5) + free_fall.ff_dur);
 
   return ret;
 }
@@ -5077,9 +5114,9 @@ int32_t asm330lhbg1_ff_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_fifo_watermark_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  asm330lhbg1_fifo_ctrl1_t fifo_ctrl1;
-  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl1_t fifo_ctrl1 = {0};
+  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL1, (uint8_t *)&fifo_ctrl1, 1);
   ret += asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
@@ -5107,9 +5144,9 @@ int32_t asm330lhbg1_fifo_watermark_set(const stmdev_ctx_t *ctx, uint16_t val)
 int32_t asm330lhbg1_fifo_watermark_get(const stmdev_ctx_t *ctx,
                                        uint16_t *val)
 {
-  asm330lhbg1_fifo_ctrl1_t fifo_ctrl1;
-  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl1_t fifo_ctrl1 = {0};
+  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL1, (uint8_t *)&fifo_ctrl1, 1);
   ret += asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
@@ -5119,8 +5156,7 @@ int32_t asm330lhbg1_fifo_watermark_get(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  *val = fifo_ctrl2.wtm;
-  *val = (*val * 256U) +  fifo_ctrl1.wtm;
+  *val = (uint16_t)(((uint16_t)fifo_ctrl2.wtm << 8) + fifo_ctrl1.wtm);
 
   return ret;
 }
@@ -5136,15 +5172,15 @@ int32_t asm330lhbg1_fifo_watermark_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_virtual_sens_odr_chg_set(const stmdev_ctx_t *ctx,
                                                   uint8_t val)
 {
-  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL2,
                              (uint8_t *)&fifo_ctrl2, 1);
 
   if (ret == 0)
   {
-    fifo_ctrl2.odrchg_en = (uint8_t)val;
+    fifo_ctrl2.odrchg_en = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FIFO_CTRL2,
                                 (uint8_t *)&fifo_ctrl2, 1);
   }
@@ -5163,8 +5199,8 @@ int32_t asm330lhbg1_fifo_virtual_sens_odr_chg_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_virtual_sens_odr_chg_get(const stmdev_ctx_t *ctx,
                                                   uint8_t *val)
 {
-  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL2,
                              (uint8_t *)&fifo_ctrl2, 1);
@@ -5190,15 +5226,15 @@ int32_t asm330lhbg1_fifo_virtual_sens_odr_chg_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx,
                                          uint8_t val)
 {
-  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL2,
                              (uint8_t *)&fifo_ctrl2, 1);
 
   if (ret == 0)
   {
-    fifo_ctrl2.stop_on_wtm = (uint8_t)val;
+    fifo_ctrl2.stop_on_wtm = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FIFO_CTRL2,
                                 (uint8_t *)&fifo_ctrl2, 1);
   }
@@ -5218,8 +5254,8 @@ int32_t asm330lhbg1_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx,
                                          uint8_t *val)
 {
-  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL2,
                              (uint8_t *)&fifo_ctrl2, 1);
@@ -5245,15 +5281,15 @@ int32_t asm330lhbg1_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_xl_batch_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_bdr_xl_t val)
 {
-  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL3,
                              (uint8_t *)&fifo_ctrl3, 1);
 
   if (ret == 0)
   {
-    fifo_ctrl3.bdr_xl = (uint8_t)val;
+    fifo_ctrl3.bdr_xl = (uint8_t)(val & 0x0F);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FIFO_CTRL3,
                                 (uint8_t *)&fifo_ctrl3, 1);
   }
@@ -5273,8 +5309,8 @@ int32_t asm330lhbg1_fifo_xl_batch_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_xl_batch_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_bdr_xl_t *val)
 {
-  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL3,
                              (uint8_t *)&fifo_ctrl3, 1);
@@ -5345,15 +5381,15 @@ int32_t asm330lhbg1_fifo_xl_batch_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_gy_batch_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_bdr_gy_t val)
 {
-  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL3,
                              (uint8_t *)&fifo_ctrl3, 1);
 
   if (ret == 0)
   {
-    fifo_ctrl3.bdr_gy = (uint8_t)val;
+    fifo_ctrl3.bdr_gy = (uint8_t)(val & 0x0F);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FIFO_CTRL3,
                                 (uint8_t *)&fifo_ctrl3, 1);
   }
@@ -5373,8 +5409,8 @@ int32_t asm330lhbg1_fifo_gy_batch_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_gy_batch_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_bdr_gy_t *val)
 {
-  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL3,
                              (uint8_t *)&fifo_ctrl3, 1);
@@ -5444,15 +5480,15 @@ int32_t asm330lhbg1_fifo_gy_batch_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_mode_set(const stmdev_ctx_t *ctx,
                                   asm330lhbg1_fifo_mode_t val)
 {
-  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                              (uint8_t *)&fifo_ctrl4, 1);
 
   if (ret == 0)
   {
-    fifo_ctrl4.fifo_mode = (uint8_t)val;
+    fifo_ctrl4.fifo_mode = (uint8_t)val & 0x07U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                                 (uint8_t *)&fifo_ctrl4, 1);
   }
@@ -5471,8 +5507,8 @@ int32_t asm330lhbg1_fifo_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_mode_get(const stmdev_ctx_t *ctx,
                                   asm330lhbg1_fifo_mode_t *val)
 {
-  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                              (uint8_t *)&fifo_ctrl4, 1);
@@ -5527,15 +5563,15 @@ int32_t asm330lhbg1_fifo_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_temp_batch_set(const stmdev_ctx_t *ctx,
                                         asm330lhbg1_odr_t_batch_t val)
 {
-  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                              (uint8_t *)&fifo_ctrl4, 1);
 
   if (ret == 0)
   {
-    fifo_ctrl4.odr_t_batch = (uint8_t)val;
+    fifo_ctrl4.odr_t_batch = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                                 (uint8_t *)&fifo_ctrl4, 1);
   }
@@ -5555,8 +5591,8 @@ int32_t asm330lhbg1_fifo_temp_batch_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_temp_batch_get(const stmdev_ctx_t *ctx,
                                         asm330lhbg1_odr_t_batch_t *val)
 {
-  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                              (uint8_t *)&fifo_ctrl4, 1);
@@ -5604,15 +5640,15 @@ int32_t asm330lhbg1_fifo_temp_batch_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_timestamp_decimation_set(const stmdev_ctx_t *ctx,
                                                   asm330lhbg1_dec_ts_batch_t val)
 {
-  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                              (uint8_t *)&fifo_ctrl4, 1);
 
   if (ret == 0)
   {
-    fifo_ctrl4.dec_ts_batch = (uint8_t)val;
+    fifo_ctrl4.dec_ts_batch = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                                 (uint8_t *)&fifo_ctrl4, 1);
   }
@@ -5634,8 +5670,8 @@ int32_t asm330lhbg1_fifo_timestamp_decimation_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_timestamp_decimation_get(const stmdev_ctx_t *ctx,
                                                   asm330lhbg1_dec_ts_batch_t *val)
 {
-  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  asm330lhbg1_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_CTRL4,
                              (uint8_t *)&fifo_ctrl4, 1);
@@ -5683,15 +5719,15 @@ int32_t asm330lhbg1_fifo_timestamp_decimation_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_cnt_event_batch_set(const stmdev_ctx_t *ctx,
                                              asm330lhbg1_trig_counter_bdr_t val)
 {
-  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
 
   if (ret == 0)
   {
-    counter_bdr_reg1.trig_counter_bdr = (uint8_t)val;
+    counter_bdr_reg1.trig_counter_bdr = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                                 (uint8_t *)&counter_bdr_reg1, 1);
   }
@@ -5712,8 +5748,8 @@ int32_t asm330lhbg1_fifo_cnt_event_batch_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_cnt_event_batch_get(const stmdev_ctx_t *ctx,
                                              asm330lhbg1_trig_counter_bdr_t *val)
 {
-  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
@@ -5752,15 +5788,15 @@ int32_t asm330lhbg1_fifo_cnt_event_batch_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_rst_batch_counter_set(const stmdev_ctx_t *ctx,
                                           uint8_t val)
 {
-  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
 
   if (ret == 0)
   {
-    counter_bdr_reg1.rst_counter_bdr = (uint8_t)val;
+    counter_bdr_reg1.rst_counter_bdr = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                                 (uint8_t *)&counter_bdr_reg1, 1);
   }
@@ -5780,8 +5816,8 @@ int32_t asm330lhbg1_rst_batch_counter_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_rst_batch_counter_get(const stmdev_ctx_t *ctx,
                                           uint8_t *val)
 {
-  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
@@ -5807,16 +5843,16 @@ int32_t asm330lhbg1_rst_batch_counter_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_batch_counter_threshold_set(const stmdev_ctx_t *ctx,
                                                 uint16_t val)
 {
-  asm330lhbg1_counter_bdr_reg2_t counter_bdr_reg1;
-  asm330lhbg1_counter_bdr_reg2_t counter_bdr_reg2;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg2_t counter_bdr_reg1 = {0};
+  asm330lhbg1_counter_bdr_reg2_t counter_bdr_reg2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
 
   if (ret == 0)
   {
-    counter_bdr_reg1.cnt_bdr_th = (uint8_t)((val / 256U) & 0x07U);
+    counter_bdr_reg1.cnt_bdr_th = ((uint8_t)(val / 256U) & 0x07U);
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                                 (uint8_t *)&counter_bdr_reg1, 1);
   }
@@ -5844,9 +5880,9 @@ int32_t asm330lhbg1_batch_counter_threshold_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_batch_counter_threshold_get(const stmdev_ctx_t *ctx,
                                                 uint16_t *val)
 {
-  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1;
-  asm330lhbg1_counter_bdr_reg2_t counter_bdr_reg2;
-  int32_t ret;
+  asm330lhbg1_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  asm330lhbg1_counter_bdr_reg2_t counter_bdr_reg2 = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_COUNTER_BDR_REG1,
                              (uint8_t *)&counter_bdr_reg1, 1);
@@ -5859,8 +5895,7 @@ int32_t asm330lhbg1_batch_counter_threshold_get(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  *val = counter_bdr_reg1.cnt_bdr_th;
-  *val = (*val * 256U) +  counter_bdr_reg2.cnt_bdr_th;
+  *val = (uint16_t)(((uint16_t)counter_bdr_reg1.cnt_bdr_th << 8) +  counter_bdr_reg2.cnt_bdr_th);
 
   return ret;
 }
@@ -5876,17 +5911,16 @@ int32_t asm330lhbg1_batch_counter_threshold_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_data_level_get(const stmdev_ctx_t *ctx,
                                         uint16_t *val)
 {
-  uint8_t reg[2];
+  uint8_t reg[2] = {0};
   const asm330lhbg1_fifo_status1_t *fifo_status1 = (asm330lhbg1_fifo_status1_t *)&reg[0];
   const asm330lhbg1_fifo_status2_t *fifo_status2 = (asm330lhbg1_fifo_status2_t *)&reg[1];
-  int32_t ret;
+  int32_t ret = {0};
 
   /* read both FIFO_STATUS1 + FIFO_STATUS2 regs */
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_STATUS1, (uint8_t *)reg, 2);
   if (ret == 0)
   {
-    *val = fifo_status2->diff_fifo;
-    *val = (*val * 256U) + fifo_status1->diff_fifo;
+    *val = (uint16_t)(((uint16_t)fifo_status2->diff_fifo << 8) + fifo_status1->diff_fifo);
   }
 
   return ret;
@@ -5903,9 +5937,9 @@ int32_t asm330lhbg1_fifo_data_level_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fifo_status_get(const stmdev_ctx_t *ctx,
                                     asm330lhbg1_fifo_status2_t *val)
 {
-  uint8_t reg[2];
-  asm330lhbg1_fifo_status2_t *fifo_status2 = (asm330lhbg1_fifo_status2_t *)&reg[1];
-  int32_t ret;
+  uint8_t reg[2] = {0};
+  const asm330lhbg1_fifo_status2_t *fifo_status2 = (asm330lhbg1_fifo_status2_t *)&reg[1];
+  int32_t ret = {0};
 
   /* read both FIFO_STATUS1 + FIFO_STATUS2 regs */
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_STATUS1, (uint8_t *)reg, 2);
@@ -5927,9 +5961,9 @@ int32_t asm330lhbg1_fifo_status_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_fifo_full_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  uint8_t reg[2];
-  asm330lhbg1_fifo_status2_t *fifo_status2 = (asm330lhbg1_fifo_status2_t *)&reg[1];
-  int32_t ret;
+  uint8_t reg[2] = {0};
+  const asm330lhbg1_fifo_status2_t *fifo_status2 = (asm330lhbg1_fifo_status2_t *)&reg[1];
+  int32_t ret = {0};
 
   /* read both FIFO_STATUS1 + FIFO_STATUS2 regs */
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_STATUS1, (uint8_t *)reg, 2);
@@ -5952,9 +5986,9 @@ int32_t asm330lhbg1_fifo_full_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_fifo_ovr_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  uint8_t reg[2];
+  uint8_t reg[2] = {0};
   const asm330lhbg1_fifo_status2_t *fifo_status2 = (asm330lhbg1_fifo_status2_t *)&reg[1];
-  int32_t ret;
+  int32_t ret = {0};
 
   /* read both FIFO_STATUS1 + FIFO_STATUS2 regs */
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_STATUS1, (uint8_t *)reg, 2);
@@ -5976,9 +6010,9 @@ int32_t asm330lhbg1_fifo_ovr_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_fifo_wtm_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  uint8_t reg[2];
+  uint8_t reg[2] = {0};
   const asm330lhbg1_fifo_status2_t *fifo_status2 = (asm330lhbg1_fifo_status2_t *)&reg[1];
-  int32_t ret;
+  int32_t ret = {0};
 
   /* read both FIFO_STATUS1 + FIFO_STATUS2 regs */
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_STATUS1, (uint8_t *)reg, 2);
@@ -6001,8 +6035,8 @@ int32_t asm330lhbg1_fifo_wtm_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_fifo_sensor_tag_get(const stmdev_ctx_t *ctx,
                                         asm330lhbg1_fifo_tag_t *val)
 {
-  asm330lhbg1_fifo_data_out_tag_t fifo_data_out_tag;
-  int32_t ret;
+  asm330lhbg1_fifo_data_out_tag_t fifo_data_out_tag = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FIFO_DATA_OUT_TAG,
                              (uint8_t *)&fifo_data_out_tag, 1);
@@ -6065,15 +6099,15 @@ int32_t asm330lhbg1_fifo_sensor_tag_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_den_mode_set(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_den_mode_t val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
 
   if (ret == 0)
   {
-    ctrl6_c.den_mode = (uint8_t)val;
+    ctrl6_c.den_mode = (uint8_t)val & 0x07U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL6_C,
                                 (uint8_t *)&ctrl6_c, 1);
   }
@@ -6092,8 +6126,8 @@ int32_t asm330lhbg1_den_mode_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_den_mode_get(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_den_mode_t *val)
 {
-  asm330lhbg1_ctrl6_c_t ctrl6_c;
-  int32_t ret;
+  asm330lhbg1_ctrl6_c_t ctrl6_c = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL6_C,
                              (uint8_t *)&ctrl6_c, 1);
@@ -6143,15 +6177,15 @@ int32_t asm330lhbg1_den_mode_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_den_polarity_set(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_den_lh_t val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
 
   if (ret == 0)
   {
-    ctrl9_xl.den_lh = (uint8_t)val;
+    ctrl9_xl.den_lh = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL9_XL,
                                 (uint8_t *)&ctrl9_xl, 1);
   }
@@ -6170,8 +6204,8 @@ int32_t asm330lhbg1_den_polarity_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_den_polarity_get(const stmdev_ctx_t *ctx,
                                      asm330lhbg1_den_lh_t *val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
@@ -6209,15 +6243,15 @@ int32_t asm330lhbg1_den_polarity_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_den_enable_set(const stmdev_ctx_t *ctx,
                                    asm330lhbg1_den_xl_g_t val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
 
   if (ret == 0)
   {
-    ctrl9_xl.den_xl_g = (uint8_t)val;
+    ctrl9_xl.den_xl_g = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL9_XL,
                                 (uint8_t *)&ctrl9_xl, 1);
   }
@@ -6236,8 +6270,8 @@ int32_t asm330lhbg1_den_enable_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_den_enable_get(const stmdev_ctx_t *ctx,
                                    asm330lhbg1_den_xl_g_t *val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
@@ -6278,15 +6312,15 @@ int32_t asm330lhbg1_den_enable_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_den_mark_axis_x_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
 
   if (ret == 0)
   {
-    ctrl9_xl.den_x = (uint8_t)val;
+    ctrl9_xl.den_x = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL9_XL,
                                 (uint8_t *)&ctrl9_xl, 1);
   }
@@ -6305,8 +6339,8 @@ int32_t asm330lhbg1_den_mark_axis_x_set(const stmdev_ctx_t *ctx, uint8_t val)
 int32_t asm330lhbg1_den_mark_axis_x_get(const stmdev_ctx_t *ctx,
                                         uint8_t *val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
@@ -6330,15 +6364,15 @@ int32_t asm330lhbg1_den_mark_axis_x_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_den_mark_axis_y_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
 
   if (ret == 0)
   {
-    ctrl9_xl.den_y = (uint8_t)val;
+    ctrl9_xl.den_y = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL9_XL,
                                 (uint8_t *)&ctrl9_xl, 1);
   }
@@ -6357,8 +6391,8 @@ int32_t asm330lhbg1_den_mark_axis_y_set(const stmdev_ctx_t *ctx, uint8_t val)
 int32_t asm330lhbg1_den_mark_axis_y_get(const stmdev_ctx_t *ctx,
                                         uint8_t *val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
@@ -6382,15 +6416,15 @@ int32_t asm330lhbg1_den_mark_axis_y_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_den_mark_axis_z_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
 
   if (ret == 0)
   {
-    ctrl9_xl.den_z = (uint8_t)val;
+    ctrl9_xl.den_z = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_CTRL9_XL,
                                 (uint8_t *)&ctrl9_xl, 1);
   }
@@ -6409,8 +6443,8 @@ int32_t asm330lhbg1_den_mark_axis_z_set(const stmdev_ctx_t *ctx, uint8_t val)
 int32_t asm330lhbg1_den_mark_axis_z_get(const stmdev_ctx_t *ctx,
                                         uint8_t *val)
 {
-  asm330lhbg1_ctrl9_xl_t ctrl9_xl;
-  int32_t ret;
+  asm330lhbg1_ctrl9_xl_t ctrl9_xl = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_CTRL9_XL,
                              (uint8_t *)&ctrl9_xl, 1);
@@ -6448,9 +6482,9 @@ int32_t asm330lhbg1_den_mark_axis_z_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fsm_status_get(const stmdev_ctx_t *ctx,
                                    asm330lhbg1_fsm_status_t *val)
 {
-  asm330lhbg1_fsm_status_a_mainpage_t status_a;
-  asm330lhbg1_fsm_status_b_mainpage_t status_b;
-  int32_t ret;
+  asm330lhbg1_fsm_status_a_mainpage_t status_a = {0};
+  asm330lhbg1_fsm_status_b_mainpage_t status_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FSM_STATUS_A_MAINPAGE,
                              (uint8_t *)&status_a, 1);
@@ -6492,8 +6526,8 @@ int32_t asm330lhbg1_fsm_status_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_long_cnt_flag_data_ready_get(const stmdev_ctx_t *ctx,
                                                  uint8_t *val)
 {
-  asm330lhbg1_emb_func_status_t emb_func_status;
-  int32_t ret;
+  asm330lhbg1_emb_func_status_t emb_func_status = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6515,8 +6549,8 @@ int32_t asm330lhbg1_long_cnt_flag_data_ready_get(const stmdev_ctx_t *ctx,
 
 int32_t asm330lhbg1_emb_func_clk_dis_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_page_sel_t page_sel;
-  int32_t ret;
+  asm330lhbg1_page_sel_t page_sel = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret == 0)
@@ -6524,7 +6558,7 @@ int32_t asm330lhbg1_emb_func_clk_dis_set(const stmdev_ctx_t *ctx, uint8_t val)
     ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_PAGE_SEL,
                                (uint8_t *)&page_sel, 1);
 
-    page_sel.emb_func_clk_dis = val;
+    page_sel.emb_func_clk_dis = (uint8_t)val & 0x01U;
     page_sel.not_used_01 = 1;
 
     if (ret == 0)
@@ -6541,8 +6575,8 @@ int32_t asm330lhbg1_emb_func_clk_dis_set(const stmdev_ctx_t *ctx, uint8_t val)
 
 int32_t asm330lhbg1_emb_func_clk_dis_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_page_sel_t page_sel;
-  int32_t ret;
+  asm330lhbg1_page_sel_t page_sel = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret == 0)
@@ -6571,7 +6605,7 @@ int32_t asm330lhbg1_emb_func_clk_dis_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t asm330lhbg1_emb_fsm_en_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   asm330lhbg1_emb_func_en_b_t emb_func_en_b;
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
@@ -6584,7 +6618,7 @@ int32_t asm330lhbg1_emb_fsm_en_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    emb_func_en_b.fsm_en = (uint8_t)val;
+    emb_func_en_b.fsm_en = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_EMB_FUNC_EN_B,
                                 (uint8_t *)&emb_func_en_b, 1);
   }
@@ -6604,8 +6638,8 @@ int32_t asm330lhbg1_emb_fsm_en_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_emb_fsm_en_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  int32_t ret;
-  asm330lhbg1_emb_func_en_b_t emb_func_en_b;
+  int32_t ret = {0};
+  asm330lhbg1_emb_func_en_b_t emb_func_en_b = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6633,8 +6667,8 @@ int32_t asm330lhbg1_emb_fsm_en_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_fsm_enable_set(const stmdev_ctx_t *ctx,
                                    asm330lhbg1_emb_fsm_enable_t *val)
 {
-  asm330lhbg1_emb_func_en_b_t emb_func_en_b;
-  int32_t ret;
+  asm330lhbg1_emb_func_en_b_t emb_func_en_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6706,7 +6740,7 @@ int32_t asm330lhbg1_fsm_enable_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fsm_enable_get(const stmdev_ctx_t *ctx,
                                    asm330lhbg1_emb_fsm_enable_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6738,8 +6772,8 @@ int32_t asm330lhbg1_fsm_enable_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_long_cnt_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -6767,8 +6801,8 @@ int32_t asm330lhbg1_long_cnt_set(const stmdev_ctx_t *ctx, uint16_t val)
   */
 int32_t asm330lhbg1_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6778,8 +6812,7 @@ int32_t asm330lhbg1_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val)
                                2);
     if (ret == 0)
     {
-      *val = buff[1];
-      *val = (*val * 256U) +  buff[0];
+      *val = (uint16_t)(((uint16_t)buff[1] << 8) + buff[0]);
     }
   }
 
@@ -6800,8 +6833,8 @@ int32_t asm330lhbg1_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val)
 int32_t asm330lhbg1_long_clr_set(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_fsm_lc_clr_t val)
 {
-  asm330lhbg1_fsm_long_counter_clear_t fsm_long_counter_clear;
-  int32_t ret;
+  asm330lhbg1_fsm_long_counter_clear_t fsm_long_counter_clear = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6813,7 +6846,7 @@ int32_t asm330lhbg1_long_clr_set(const stmdev_ctx_t *ctx,
 
   if (ret == 0)
   {
-    fsm_long_counter_clear.fsm_lc_clr = (uint8_t)val;
+    fsm_long_counter_clear.fsm_lc_clr = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_FSM_LONG_COUNTER_CLEAR,
                                 (uint8_t *)&fsm_long_counter_clear, 1);
   }
@@ -6834,8 +6867,8 @@ int32_t asm330lhbg1_long_clr_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_long_clr_get(const stmdev_ctx_t *ctx,
                                  asm330lhbg1_fsm_lc_clr_t *val)
 {
-  asm330lhbg1_fsm_long_counter_clear_t fsm_long_counter_clear;
-  int32_t ret;
+  asm330lhbg1_fsm_long_counter_clear_t fsm_long_counter_clear = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6887,15 +6920,15 @@ int32_t asm330lhbg1_long_clr_get(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_fsm_out_get(const stmdev_ctx_t *ctx,
-                                uint8_t *buff)
+                                uint8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
   if (ret == 0)
   {
-    ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FSM_OUTS1, buff, 16);
+    ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_FSM_OUTS1, val, 16);
   }
 
   ret += asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_USER_BANK);
@@ -6914,8 +6947,8 @@ int32_t asm330lhbg1_fsm_out_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fsm_data_rate_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_fsm_odr_t val)
 {
-  asm330lhbg1_emb_func_odr_cfg_b_t emb_func_odr_cfg_b;
-  int32_t ret;
+  asm330lhbg1_emb_func_odr_cfg_b_t emb_func_odr_cfg_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -6929,7 +6962,7 @@ int32_t asm330lhbg1_fsm_data_rate_set(const stmdev_ctx_t *ctx,
   {
     emb_func_odr_cfg_b.not_used_01 = 3; /* set default values */
     emb_func_odr_cfg_b.not_used_02 = 2; /* set default values */
-    emb_func_odr_cfg_b.fsm_odr = (uint8_t)val;
+    emb_func_odr_cfg_b.fsm_odr = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_EMB_FUNC_ODR_CFG_B,
                                 (uint8_t *)&emb_func_odr_cfg_b, 1);
   }
@@ -6950,8 +6983,8 @@ int32_t asm330lhbg1_fsm_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fsm_data_rate_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_fsm_odr_t *val)
 {
-  asm330lhbg1_emb_func_odr_cfg_b_t emb_func_odr_cfg_b;
-  int32_t ret;
+  asm330lhbg1_emb_func_odr_cfg_b_t emb_func_odr_cfg_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7004,8 +7037,8 @@ int32_t asm330lhbg1_fsm_data_rate_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_fsm_init_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_emb_func_init_b_t emb_func_init_b;
-  int32_t ret;
+  asm330lhbg1_emb_func_init_b_t emb_func_init_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7017,7 +7050,7 @@ int32_t asm330lhbg1_fsm_init_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    emb_func_init_b.fsm_init = (uint8_t)val;
+    emb_func_init_b.fsm_init = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_EMB_FUNC_INIT_B,
                                 (uint8_t *)&emb_func_init_b, 1);
   }
@@ -7037,8 +7070,8 @@ int32_t asm330lhbg1_fsm_init_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_fsm_init_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_emb_func_init_b_t emb_func_init_b;
-  int32_t ret;
+  asm330lhbg1_emb_func_init_b_t emb_func_init_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7072,8 +7105,8 @@ int32_t asm330lhbg1_fsm_init_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t asm330lhbg1_long_cnt_int_value_set(const stmdev_ctx_t *ctx,
                                            uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -7103,8 +7136,8 @@ int32_t asm330lhbg1_long_cnt_int_value_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_long_cnt_int_value_get(const stmdev_ctx_t *ctx,
                                            uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_ln_pg_read_byte(ctx, ASM330LHBG1_FSM_LC_TIMEOUT_L,
                                     &buff[0]);
@@ -7115,8 +7148,7 @@ int32_t asm330lhbg1_long_cnt_int_value_get(const stmdev_ctx_t *ctx,
                                       &buff[1]);
     if (ret == 0)
     {
-      *val = buff[1];
-      *val = (*val * 256U) +  buff[0];
+      *val = (uint16_t)(((uint16_t)buff[1] << 8) + buff[0]);
     }
   }
 
@@ -7132,11 +7164,11 @@ int32_t asm330lhbg1_long_cnt_int_value_get(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_fsm_number_of_programs_set(const stmdev_ctx_t *ctx,
-                                               uint8_t *buff)
+                                               uint8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_ln_pg_write_byte(ctx, ASM330LHBG1_FSM_PROGRAMS, buff);
+  ret = asm330lhbg1_ln_pg_write_byte(ctx, ASM330LHBG1_FSM_PROGRAMS, val);
 
   return ret;
 }
@@ -7150,11 +7182,11 @@ int32_t asm330lhbg1_fsm_number_of_programs_set(const stmdev_ctx_t *ctx,
   *
   */
 int32_t asm330lhbg1_fsm_number_of_programs_get(const stmdev_ctx_t *ctx,
-                                               uint8_t *buff)
+                                               uint8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
-  ret = asm330lhbg1_ln_pg_read_byte(ctx, ASM330LHBG1_FSM_PROGRAMS, buff);
+  ret = asm330lhbg1_ln_pg_read_byte(ctx, ASM330LHBG1_FSM_PROGRAMS, val);
 
   return ret;
 }
@@ -7171,8 +7203,8 @@ int32_t asm330lhbg1_fsm_number_of_programs_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fsm_start_address_set(const stmdev_ctx_t *ctx,
                                           uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -7200,8 +7232,8 @@ int32_t asm330lhbg1_fsm_start_address_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_fsm_start_address_get(const stmdev_ctx_t *ctx,
                                           uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_ln_pg_read_byte(ctx, ASM330LHBG1_FSM_START_ADD_L,
                                     &buff[0]);
@@ -7212,8 +7244,7 @@ int32_t asm330lhbg1_fsm_start_address_get(const stmdev_ctx_t *ctx,
                                       &buff[1]);
     if (ret == 0)
     {
-      *val = buff[1];
-      *val = (*val * 256U) +  buff[0];
+      *val = (uint16_t)(((uint16_t)buff[1] << 8) + buff[0]);
     }
   }
 
@@ -7244,8 +7275,8 @@ int32_t asm330lhbg1_fsm_start_address_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_mlc_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_emb_func_en_b_t reg;
-  int32_t ret;
+  asm330lhbg1_emb_func_en_b_t reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7257,7 +7288,7 @@ int32_t asm330lhbg1_mlc_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    reg.mlc_en = val;
+    reg.mlc_en = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_EMB_FUNC_EN_B,
                                 (uint8_t *)&reg, 1);
   }
@@ -7269,7 +7300,7 @@ int32_t asm330lhbg1_mlc_set(const stmdev_ctx_t *ctx, uint8_t val)
 
     if (ret == 0)
     {
-      reg.mlc_en = val;
+      reg.mlc_en = (uint8_t)val & 0x01U;
       ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_EMB_FUNC_INIT_B,
                                   (uint8_t *)&reg, 1);
     }
@@ -7290,8 +7321,8 @@ int32_t asm330lhbg1_mlc_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_mlc_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_emb_func_en_b_t reg;
-  int32_t ret;
+  asm330lhbg1_emb_func_en_b_t reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7336,8 +7367,8 @@ int32_t asm330lhbg1_mlc_status_get(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_mlc_data_rate_set(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_mlc_odr_t val)
 {
-  asm330lhbg1_emb_func_odr_cfg_c_t reg;
-  int32_t ret;
+  asm330lhbg1_emb_func_odr_cfg_c_t reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7349,7 +7380,7 @@ int32_t asm330lhbg1_mlc_data_rate_set(const stmdev_ctx_t *ctx,
 
   if (ret == 0)
   {
-    reg.mlc_odr = (uint8_t)val;
+    reg.mlc_odr = (uint8_t)val & 0x03U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_EMB_FUNC_ODR_CFG_C,
                                 (uint8_t *)&reg, 1);
   }
@@ -7370,8 +7401,8 @@ int32_t asm330lhbg1_mlc_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t asm330lhbg1_mlc_data_rate_get(const stmdev_ctx_t *ctx,
                                       asm330lhbg1_mlc_odr_t *val)
 {
-  asm330lhbg1_emb_func_odr_cfg_c_t reg;
-  int32_t ret;
+  asm330lhbg1_emb_func_odr_cfg_c_t reg = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7423,8 +7454,8 @@ int32_t asm330lhbg1_mlc_data_rate_get(const stmdev_ctx_t *ctx,
   */
 int32_t asm330lhbg1_mlc_init_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  asm330lhbg1_emb_func_init_b_t emb_func_init_b;
-  int32_t ret;
+  asm330lhbg1_emb_func_init_b_t emb_func_init_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
@@ -7435,7 +7466,7 @@ int32_t asm330lhbg1_mlc_init_set(const stmdev_ctx_t *ctx, uint8_t val)
   }
   if (ret == 0)
   {
-    emb_func_init_b.mlc_init = (uint8_t)val;
+    emb_func_init_b.mlc_init = (uint8_t)val & 0x01U;
     ret = asm330lhbg1_write_reg(ctx, ASM330LHBG1_EMB_FUNC_INIT_B,
                                 (uint8_t *)&emb_func_init_b, 1);
   }
@@ -7455,8 +7486,8 @@ int32_t asm330lhbg1_mlc_init_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t asm330lhbg1_mlc_init_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  asm330lhbg1_emb_func_init_b_t emb_func_init_b;
-  int32_t ret;
+  asm330lhbg1_emb_func_init_b_t emb_func_init_b = {0};
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
   if (ret == 0)
@@ -7481,15 +7512,15 @@ int32_t asm330lhbg1_mlc_init_get(const stmdev_ctx_t *ctx, uint8_t *val)
   * @param  uint8_t * : buffer that stores data read
   *
   */
-int32_t asm330lhbg1_mlc_out_get(const stmdev_ctx_t *ctx, uint8_t *buff)
+int32_t asm330lhbg1_mlc_out_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_EMBEDDED_FUNC_BANK);
 
   if (ret == 0)
   {
-    ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_MLC0_SRC, buff, 8);
+    ret = asm330lhbg1_read_reg(ctx, ASM330LHBG1_MLC0_SRC, val, 8);
   }
 
   ret += asm330lhbg1_mem_bank_set(ctx, ASM330LHBG1_USER_BANK);

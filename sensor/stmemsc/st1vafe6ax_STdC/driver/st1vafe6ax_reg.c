@@ -49,7 +49,7 @@ int32_t __weak st1vafe6ax_read_reg(const stmdev_ctx_t *ctx, uint8_t reg,
                                    uint8_t *data,
                                    uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = 0;
 
   if (ctx == NULL)
   {
@@ -75,7 +75,7 @@ int32_t __weak st1vafe6ax_write_reg(const stmdev_ctx_t *ctx, uint8_t reg,
                                     uint8_t *data,
                                     uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = 0;
 
   if (ctx == NULL)
   {
@@ -99,7 +99,7 @@ int32_t __weak st1vafe6ax_write_reg(const stmdev_ctx_t *ctx, uint8_t reg,
   *
   */
 
-static void bytecpy(uint8_t *target, uint8_t *source)
+static void bytecpy(uint8_t *target, const uint8_t *source)
 {
   if ((target != NULL) && (source != NULL))
   {
@@ -180,7 +180,7 @@ float_t st1vafe6ax_from_lsb_to_celsius(int16_t lsb)
 
 uint64_t st1vafe6ax_from_lsb_to_nsec(uint32_t lsb)
 {
-  return ((uint64_t)lsb * 21750);
+  return ((uint64_t)lsb * 21750u);
 }
 
 float_t st1vafe6ax_from_lsb_to_mv(int16_t lsb)
@@ -209,9 +209,9 @@ float_t st1vafe6ax_from_lsb_to_mv(int16_t lsb)
   */
 int32_t st1vafe6ax_reset_set(const stmdev_ctx_t *ctx, st1vafe6ax_reset_t val)
 {
-  st1vafe6ax_func_cfg_access_t func_cfg_access;
-  st1vafe6ax_ctrl3_t ctrl3;
-  int32_t ret;
+  st1vafe6ax_func_cfg_access_t func_cfg_access = {0};
+  st1vafe6ax_ctrl3_t ctrl3 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, (uint8_t *)&func_cfg_access, 1);
@@ -221,9 +221,9 @@ int32_t st1vafe6ax_reset_set(const stmdev_ctx_t *ctx, st1vafe6ax_reset_t val)
     return ret;
   }
 
-  ctrl3.boot = (val == ST1VAFE6AX_RESTORE_CAL_PARAM) ? 1 : 0;
-  ctrl3.sw_reset = (val == ST1VAFE6AX_RESTORE_CTRL_REGS) ? 1 : 0;
-  func_cfg_access.sw_por = (val == ST1VAFE6AX_GLOBAL_RST) ? 1 : 0;
+  ctrl3.boot = (val == ST1VAFE6AX_RESTORE_CAL_PARAM) ? 1u : 0u;
+  ctrl3.sw_reset = (val == ST1VAFE6AX_RESTORE_CTRL_REGS) ? 1u : 0u;
+  func_cfg_access.sw_por = (val == ST1VAFE6AX_GLOBAL_RST) ? 1u : 0u;
 
   ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   ret += st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, (uint8_t *)&func_cfg_access, 1);
@@ -241,9 +241,9 @@ int32_t st1vafe6ax_reset_set(const stmdev_ctx_t *ctx, st1vafe6ax_reset_t val)
   */
 int32_t st1vafe6ax_reset_get(const stmdev_ctx_t *ctx, st1vafe6ax_reset_t *val)
 {
-  st1vafe6ax_func_cfg_access_t func_cfg_access;
-  st1vafe6ax_ctrl3_t ctrl3;
-  int32_t ret;
+  st1vafe6ax_func_cfg_access_t func_cfg_access = {0};
+  st1vafe6ax_ctrl3_t ctrl3 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, (uint8_t *)&func_cfg_access, 1);
@@ -288,8 +288,8 @@ int32_t st1vafe6ax_reset_get(const stmdev_ctx_t *ctx, st1vafe6ax_reset_t *val)
   */
 int32_t st1vafe6ax_mem_bank_set(const stmdev_ctx_t *ctx, st1vafe6ax_mem_bank_t val)
 {
-  st1vafe6ax_func_cfg_access_t func_cfg_access;
-  int32_t ret;
+  st1vafe6ax_func_cfg_access_t func_cfg_access = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, (uint8_t *)&func_cfg_access, 1);
   if (ret == 0)
@@ -311,8 +311,8 @@ int32_t st1vafe6ax_mem_bank_set(const stmdev_ctx_t *ctx, st1vafe6ax_mem_bank_t v
   */
 int32_t st1vafe6ax_mem_bank_get(const stmdev_ctx_t *ctx, st1vafe6ax_mem_bank_t *val)
 {
-  st1vafe6ax_func_cfg_access_t func_cfg_access;
-  int32_t ret;
+  st1vafe6ax_func_cfg_access_t func_cfg_access = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, (uint8_t *)&func_cfg_access, 1);
   if (ret != 0)
@@ -347,8 +347,8 @@ int32_t st1vafe6ax_mem_bank_get(const stmdev_ctx_t *ctx, st1vafe6ax_mem_bank_t *
   */
 int32_t st1vafe6ax_device_id_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_who_am_i_t who_am_i;
-  int32_t ret;
+  st1vafe6ax_who_am_i_t who_am_i = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WHO_AM_I, (uint8_t *)&who_am_i, 1);
   if (ret != 0)
@@ -372,7 +372,7 @@ int32_t st1vafe6ax_device_id_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_xl_data_rate_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_xl_data_rate_t val)
 {
-  st1vafe6ax_ctrl1_t ctrl1;
+  st1vafe6ax_ctrl1_t ctrl1 = {0};
   int32_t ret;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL1, (uint8_t *)&ctrl1, 1);
@@ -396,8 +396,8 @@ int32_t st1vafe6ax_xl_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_xl_data_rate_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_xl_data_rate_t *val)
 {
-  st1vafe6ax_ctrl1_t ctrl1;
-  int32_t ret;
+  st1vafe6ax_ctrl1_t ctrl1 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL1, (uint8_t *)&ctrl1, 1);
   if (ret != 0)
@@ -472,8 +472,8 @@ int32_t st1vafe6ax_xl_data_rate_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_xl_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_xl_mode_t val)
 {
-  st1vafe6ax_ctrl1_t ctrl1;
-  int32_t ret;
+  st1vafe6ax_ctrl1_t ctrl1 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL1, (uint8_t *)&ctrl1, 1);
 
@@ -496,8 +496,8 @@ int32_t st1vafe6ax_xl_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_xl_mode_t val
   */
 int32_t st1vafe6ax_xl_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_xl_mode_t *val)
 {
-  st1vafe6ax_ctrl1_t ctrl1;
-  int32_t ret;
+  st1vafe6ax_ctrl1_t ctrl1 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL1, (uint8_t *)&ctrl1, 1);
   if (ret != 0)
@@ -545,8 +545,8 @@ int32_t st1vafe6ax_xl_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_xl_mode_t *va
 int32_t st1vafe6ax_gy_data_rate_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_gy_data_rate_t val)
 {
-  st1vafe6ax_ctrl2_t ctrl2;
-  int32_t ret;
+  st1vafe6ax_ctrl2_t ctrl2 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL2, (uint8_t *)&ctrl2, 1);
 
@@ -570,8 +570,8 @@ int32_t st1vafe6ax_gy_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_gy_data_rate_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_gy_data_rate_t *val)
 {
-  st1vafe6ax_ctrl2_t ctrl2;
-  int32_t ret;
+  st1vafe6ax_ctrl2_t ctrl2 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL2, (uint8_t *)&ctrl2, 1);
   if (ret != 0)
@@ -642,8 +642,8 @@ int32_t st1vafe6ax_gy_data_rate_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_gy_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_gy_mode_t val)
 {
-  st1vafe6ax_ctrl2_t ctrl2;
-  int32_t ret;
+  st1vafe6ax_ctrl2_t ctrl2 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL2, (uint8_t *)&ctrl2, 1);
   if (ret == 0)
@@ -665,8 +665,8 @@ int32_t st1vafe6ax_gy_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_gy_mode_t val
   */
 int32_t st1vafe6ax_gy_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_gy_mode_t *val)
 {
-  st1vafe6ax_ctrl2_t ctrl2;
-  int32_t ret;
+  st1vafe6ax_ctrl2_t ctrl2 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL2, (uint8_t *)&ctrl2, 1);
   if (ret != 0)
@@ -705,13 +705,13 @@ int32_t st1vafe6ax_gy_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_gy_mode_t *va
   */
 int32_t st1vafe6ax_auto_increment_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl3_t ctrl3;
-  int32_t ret;
+  st1vafe6ax_ctrl3_t ctrl3 = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   if (ret == 0)
   {
-    ctrl3.if_inc = val;
+    ctrl3.if_inc = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   }
 
@@ -728,8 +728,8 @@ int32_t st1vafe6ax_auto_increment_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_auto_increment_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl3_t ctrl3;
-  int32_t ret;
+  st1vafe6ax_ctrl3_t ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   if (ret != 0)
@@ -753,14 +753,14 @@ int32_t st1vafe6ax_auto_increment_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_block_data_update_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl3_t ctrl3;
-  int32_t ret;
+  st1vafe6ax_ctrl3_t ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
 
   if (ret == 0)
   {
-    ctrl3.bdu = val;
+    ctrl3.bdu = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   }
 
@@ -777,8 +777,8 @@ int32_t st1vafe6ax_block_data_update_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_block_data_update_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl3_t ctrl3;
-  int32_t ret;
+  st1vafe6ax_ctrl3_t ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL3, (uint8_t *)&ctrl3, 1);
   if (ret != 0)
@@ -802,8 +802,8 @@ int32_t st1vafe6ax_block_data_update_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_data_ready_mode_set(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_data_ready_mode_t val)
 {
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL4, (uint8_t *)&ctrl4, 1);
 
@@ -827,8 +827,8 @@ int32_t st1vafe6ax_data_ready_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_data_ready_mode_get(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_data_ready_mode_t *val)
 {
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL4, (uint8_t *)&ctrl4, 1);
   if (ret != 0)
@@ -864,8 +864,8 @@ int32_t st1vafe6ax_data_ready_mode_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_gy_full_scale_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_gy_full_scale_t val)
 {
-  st1vafe6ax_ctrl6_t ctrl6;
-  int32_t ret;
+  st1vafe6ax_ctrl6_t ctrl6 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL6, (uint8_t *)&ctrl6, 1);
 
@@ -889,8 +889,8 @@ int32_t st1vafe6ax_gy_full_scale_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_gy_full_scale_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_gy_full_scale_t *val)
 {
-  st1vafe6ax_ctrl6_t ctrl6;
-  int32_t ret;
+  st1vafe6ax_ctrl6_t ctrl6 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL6, (uint8_t *)&ctrl6, 1);
   if (ret != 0)
@@ -942,8 +942,8 @@ int32_t st1vafe6ax_gy_full_scale_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_xl_full_scale_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_xl_full_scale_t val)
 {
-  st1vafe6ax_ctrl8_t ctrl8;
-  int32_t ret;
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
 
@@ -967,8 +967,8 @@ int32_t st1vafe6ax_xl_full_scale_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_xl_full_scale_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_xl_full_scale_t *val)
 {
-  st1vafe6ax_ctrl8_t ctrl8;
-  int32_t ret;
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
   if (ret != 0)
@@ -1007,14 +1007,14 @@ int32_t st1vafe6ax_xl_full_scale_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_xl_dual_channel_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl8_t ctrl8;
-  int32_t ret;
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
 
   if (ret == 0)
   {
-    ctrl8.xl_dualc_en = val;
+    ctrl8.xl_dualc_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
   }
 
@@ -1031,8 +1031,8 @@ int32_t st1vafe6ax_xl_dual_channel_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_xl_dual_channel_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl8_t ctrl8;
-  int32_t ret;
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
   if (ret != 0)
@@ -1056,8 +1056,8 @@ int32_t st1vafe6ax_xl_dual_channel_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_xl_self_test_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_xl_self_test_t val)
 {
-  st1vafe6ax_ctrl10_t ctrl10;
-  int32_t ret;
+  st1vafe6ax_ctrl10_t ctrl10 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL10, (uint8_t *)&ctrl10, 1);
 
@@ -1082,8 +1082,8 @@ int32_t st1vafe6ax_xl_self_test_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_xl_self_test_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_xl_self_test_t *val)
 {
-  st1vafe6ax_ctrl10_t ctrl10;
-  int32_t ret;
+  st1vafe6ax_ctrl10_t ctrl10 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL10, (uint8_t *)&ctrl10, 1);
   if (ret != 0)
@@ -1099,11 +1099,11 @@ int32_t st1vafe6ax_xl_self_test_get(const stmdev_ctx_t *ctx,
       break;
 
     case 0x01:
-      *val = ctrl10.xl_st_offset == 0 ? ST1VAFE6AX_XL_ST_POSITIVE : ST1VAFE6AX_XL_ST_OFFSET_POS;
+      *val = ctrl10.xl_st_offset == 0u ? ST1VAFE6AX_XL_ST_POSITIVE : ST1VAFE6AX_XL_ST_OFFSET_POS;
       break;
 
     case 0x02:
-      *val = ctrl10.xl_st_offset == 0 ? ST1VAFE6AX_XL_ST_NEGATIVE : ST1VAFE6AX_XL_ST_OFFSET_NEG;
+      *val = ctrl10.xl_st_offset == 0u ? ST1VAFE6AX_XL_ST_NEGATIVE : ST1VAFE6AX_XL_ST_OFFSET_NEG;
       break;
 
     default:
@@ -1124,8 +1124,8 @@ int32_t st1vafe6ax_xl_self_test_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_gy_self_test_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_gy_self_test_t val)
 {
-  st1vafe6ax_ctrl10_t ctrl10;
-  int32_t ret;
+  st1vafe6ax_ctrl10_t ctrl10 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL10, (uint8_t *)&ctrl10, 1);
 
@@ -1149,8 +1149,8 @@ int32_t st1vafe6ax_gy_self_test_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_gy_self_test_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_gy_self_test_t *val)
 {
-  st1vafe6ax_ctrl10_t ctrl10;
-  int32_t ret;
+  st1vafe6ax_ctrl10_t ctrl10 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL10, (uint8_t *)&ctrl10, 1);
   if (ret != 0)
@@ -1190,20 +1190,20 @@ int32_t st1vafe6ax_gy_self_test_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_all_sources_get(const stmdev_ctx_t *ctx,
                                    st1vafe6ax_all_sources_t *val)
 {
-  st1vafe6ax_emb_func_status_mainpage_t emb_func_status_mainpage;
-  st1vafe6ax_emb_func_exec_status_t emb_func_exec_status;
-  st1vafe6ax_fsm_status_mainpage_t fsm_status_mainpage;
-  st1vafe6ax_mlc_status_mainpage_t mlc_status_mainpage;
-  st1vafe6ax_functions_enable_t functions_enable;
-  st1vafe6ax_emb_func_src_t emb_func_src;
-  st1vafe6ax_fifo_status2_t fifo_status2;
-  st1vafe6ax_all_int_src_t all_int_src;
-  st1vafe6ax_wake_up_src_t wake_up_src;
-  st1vafe6ax_status_reg_t status_reg;
-  st1vafe6ax_d6d_src_t d6d_src;
-  st1vafe6ax_tap_src_t tap_src;
-  uint8_t buff[7];
-  int32_t ret;
+  st1vafe6ax_emb_func_status_mainpage_t emb_func_status_mainpage = {0};
+  st1vafe6ax_emb_func_exec_status_t emb_func_exec_status = {0};
+  st1vafe6ax_fsm_status_mainpage_t fsm_status_mainpage = {0};
+  st1vafe6ax_mlc_status_mainpage_t mlc_status_mainpage = {0};
+  st1vafe6ax_functions_enable_t functions_enable = {0};
+  st1vafe6ax_emb_func_src_t emb_func_src = {0};
+  st1vafe6ax_fifo_status2_t fifo_status2 = {0};
+  st1vafe6ax_all_int_src_t all_int_src = {0};
+  st1vafe6ax_wake_up_src_t wake_up_src = {0};
+  st1vafe6ax_status_reg_t status_reg = {0};
+  st1vafe6ax_d6d_src_t d6d_src = {0};
+  st1vafe6ax_tap_src_t tap_src = {0};
+  uint8_t buff[7] = {0};
+  int32_t ret = 0;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
   if (ret == 0)
@@ -1241,87 +1241,83 @@ int32_t st1vafe6ax_all_sources_get(const stmdev_ctx_t *ctx,
   val->drdy_ah_bio = status_reg.ah_bioda;
   val->timestamp = status_reg.timestamp_endcount;
 
+  ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
+  if (ret != 0)
+  {
+    return ret;
+  }
+  functions_enable.dis_rst_lir_all_int = PROPERTY_DISABLE;
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
+  if (ret != 0)
+  {
+    return ret;
+  }
+
+  ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_SRC, (uint8_t *)&buff, 7);
+  if (ret != 0)
+  {
+    return ret;
+  }
+
+  bytecpy((uint8_t *)&wake_up_src, &buff[0]);
+  bytecpy((uint8_t *)&tap_src, &buff[1]);
+  bytecpy((uint8_t *)&d6d_src, &buff[2]);
+  bytecpy((uint8_t *)&emb_func_status_mainpage, &buff[4]);
+  bytecpy((uint8_t *)&fsm_status_mainpage, &buff[5]);
+  bytecpy((uint8_t *)&mlc_status_mainpage, &buff[6]);
+
+  val->sleep_change = wake_up_src.sleep_change_ia;
+  val->wake_up_x = wake_up_src.x_wu;
+  val->wake_up_y = wake_up_src.y_wu;
+  val->wake_up_z = wake_up_src.z_wu;
+  val->sleep_state = wake_up_src.sleep_state;
+
+  val->tap_x = tap_src.x_tap;
+  val->tap_y = tap_src.y_tap;
+  val->tap_z = tap_src.z_tap;
+  val->tap_sign = tap_src.tap_sign;
+  val->double_tap = tap_src.double_tap;
+  val->single_tap = tap_src.single_tap;
+
+  val->six_d_zl = d6d_src.zl;
+  val->six_d_zh = d6d_src.zh;
+  val->six_d_yl = d6d_src.yl;
+  val->six_d_yh = d6d_src.yh;
+  val->six_d_xl = d6d_src.xl;
+  val->six_d_xh = d6d_src.xh;
+
+  val->step_detector = emb_func_status_mainpage.is_step_det;
+  val->tilt = emb_func_status_mainpage.is_tilt;
+  val->sig_mot = emb_func_status_mainpage.is_sigmot;
+  val->fsm_lc = emb_func_status_mainpage.is_fsm_lc;
+
+  val->fsm1 = fsm_status_mainpage.is_fsm1;
+  val->fsm2 = fsm_status_mainpage.is_fsm2;
+  val->fsm3 = fsm_status_mainpage.is_fsm3;
+  val->fsm4 = fsm_status_mainpage.is_fsm4;
+  val->fsm5 = fsm_status_mainpage.is_fsm5;
+  val->fsm6 = fsm_status_mainpage.is_fsm6;
+  val->fsm7 = fsm_status_mainpage.is_fsm7;
+  val->fsm8 = fsm_status_mainpage.is_fsm8;
+
+  val->mlc1 = mlc_status_mainpage.is_mlc1;
+  val->mlc2 = mlc_status_mainpage.is_mlc2;
+  val->mlc3 = mlc_status_mainpage.is_mlc3;
+  val->mlc4 = mlc_status_mainpage.is_mlc4;
+
+  ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
+
   if (ret == 0)
   {
-    ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
+    ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_EMB_FUNC_EXEC_STATUS, (uint8_t *)&emb_func_exec_status,
+                              1);
   }
   if (ret == 0)
   {
-    functions_enable.dis_rst_lir_all_int = PROPERTY_DISABLE;
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
+    ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_EMB_FUNC_SRC, (uint8_t *)&emb_func_src, 1);
   }
 
-  if (ret == 0)
-  {
-    ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_SRC, (uint8_t *)&buff, 7);
-  }
-
-  if (ret == 0)
-  {
-    bytecpy((uint8_t *)&wake_up_src, &buff[0]);
-    bytecpy((uint8_t *)&tap_src, &buff[1]);
-    bytecpy((uint8_t *)&d6d_src, &buff[2]);
-    bytecpy((uint8_t *)&emb_func_status_mainpage, &buff[4]);
-    bytecpy((uint8_t *)&fsm_status_mainpage, &buff[5]);
-    bytecpy((uint8_t *)&mlc_status_mainpage, &buff[6]);
-
-    val->sleep_change = wake_up_src.sleep_change_ia;
-    val->wake_up_x = wake_up_src.x_wu;
-    val->wake_up_y = wake_up_src.y_wu;
-    val->wake_up_z = wake_up_src.z_wu;
-    val->sleep_state = wake_up_src.sleep_state;
-
-    val->tap_x = tap_src.x_tap;
-    val->tap_y = tap_src.y_tap;
-    val->tap_z = tap_src.z_tap;
-    val->tap_sign = tap_src.tap_sign;
-    val->double_tap = tap_src.double_tap;
-    val->single_tap = tap_src.single_tap;
-
-    val->six_d_zl = d6d_src.zl;
-    val->six_d_zh = d6d_src.zh;
-    val->six_d_yl = d6d_src.yl;
-    val->six_d_yh = d6d_src.yh;
-    val->six_d_xl = d6d_src.xl;
-    val->six_d_xh = d6d_src.xh;
-
-    val->step_detector = emb_func_status_mainpage.is_step_det;
-    val->tilt = emb_func_status_mainpage.is_tilt;
-    val->sig_mot = emb_func_status_mainpage.is_sigmot;
-    val->fsm_lc = emb_func_status_mainpage.is_fsm_lc;
-
-    val->fsm1 = fsm_status_mainpage.is_fsm1;
-    val->fsm2 = fsm_status_mainpage.is_fsm2;
-    val->fsm3 = fsm_status_mainpage.is_fsm3;
-    val->fsm4 = fsm_status_mainpage.is_fsm4;
-    val->fsm5 = fsm_status_mainpage.is_fsm5;
-    val->fsm6 = fsm_status_mainpage.is_fsm6;
-    val->fsm7 = fsm_status_mainpage.is_fsm7;
-    val->fsm8 = fsm_status_mainpage.is_fsm8;
-
-    val->mlc1 = mlc_status_mainpage.is_mlc1;
-    val->mlc2 = mlc_status_mainpage.is_mlc2;
-    val->mlc3 = mlc_status_mainpage.is_mlc3;
-    val->mlc4 = mlc_status_mainpage.is_mlc4;
-  }
-
-
-  if (ret == 0)
-  {
-    ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
-
-    if (ret == 0)
-    {
-      ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_EMB_FUNC_EXEC_STATUS, (uint8_t *)&emb_func_exec_status,
-                                1);
-    }
-    if (ret == 0)
-    {
-      ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_EMB_FUNC_SRC, (uint8_t *)&emb_func_src, 1);
-    }
-
-    ret += st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_MAIN_MEM_BANK);
-  }
+  ret += st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_MAIN_MEM_BANK);
 
   if (ret != 0)
   {
@@ -1342,8 +1338,8 @@ int32_t st1vafe6ax_all_sources_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_flag_data_ready_get(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_data_ready_t *val)
 {
-  st1vafe6ax_status_reg_t status;
-  int32_t ret;
+  st1vafe6ax_status_reg_t status = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_STATUS_REG, (uint8_t *)&status, 1);
   if (ret != 0)
@@ -1369,8 +1365,8 @@ int32_t st1vafe6ax_flag_data_ready_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_OUT_TEMP_L, &buff[0], 2);
   if (ret != 0)
@@ -1378,8 +1374,7 @@ int32_t st1vafe6ax_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
     return ret;
   }
 
-  *val = (int16_t)buff[1];
-  *val = (*val * 256) + (int16_t)buff[0];
+  *val = (int16_t)(buff[0] | ((uint16_t)buff[1] << 8));
 
   return ret;
 }
@@ -1394,8 +1389,8 @@ int32_t st1vafe6ax_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
   */
 int32_t st1vafe6ax_angular_rate_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t buff[6];
-  int32_t ret;
+  uint8_t buff[6] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_OUTX_L_G, &buff[0], 6);
   if (ret != 0)
@@ -1403,12 +1398,9 @@ int32_t st1vafe6ax_angular_rate_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
     return ret;
   }
 
-  val[0] = (int16_t)buff[1];
-  val[0] = (val[0] * 256) + (int16_t)buff[0];
-  val[1] = (int16_t)buff[3];
-  val[1] = (val[1] * 256) + (int16_t)buff[2];
-  val[2] = (int16_t)buff[5];
-  val[2] = (val[2] * 256) + (int16_t)buff[4];
+  val[0] = (int16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+  val[1] = (int16_t)(buff[2] | ((uint16_t)buff[3] << 8));
+  val[2] = (int16_t)(buff[4] | ((uint16_t)buff[5] << 8));
 
   return ret;
 }
@@ -1423,8 +1415,8 @@ int32_t st1vafe6ax_angular_rate_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
   */
 int32_t st1vafe6ax_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t buff[6];
-  int32_t ret;
+  uint8_t buff[6] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_OUTZ_L_A, &buff[0], 6);
   if (ret != 0)
@@ -1432,12 +1424,9 @@ int32_t st1vafe6ax_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
     return ret;
   }
 
-  val[2] = (int16_t)buff[1];
-  val[2] = (val[2] * 256) + (int16_t)buff[0];
-  val[1] = (int16_t)buff[3];
-  val[1] = (val[1] * 256) + (int16_t)buff[2];
-  val[0] = (int16_t)buff[5];
-  val[0] = (val[0] * 256) + (int16_t)buff[4];
+  val[2] = (int16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+  val[1] = (int16_t)(buff[2] | ((uint16_t)buff[3] << 8));
+  val[0] = (int16_t)(buff[4] | ((uint16_t)buff[5] << 8));
 
   return ret;
 }
@@ -1452,8 +1441,8 @@ int32_t st1vafe6ax_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
   */
 int32_t st1vafe6ax_dual_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t buff[6];
-  int32_t ret;
+  uint8_t buff[6] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_UI_OUTZ_L_A_DUALC, &buff[0], 6);
   if (ret != 0)
@@ -1461,12 +1450,9 @@ int32_t st1vafe6ax_dual_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *v
     return ret;
   }
 
-  val[2] = (int16_t)buff[1];
-  val[2] = (val[2] * 256) + (int16_t)buff[0];
-  val[1] = (int16_t)buff[3];
-  val[1] = (val[1] * 256) + (int16_t)buff[2];
-  val[0] = (int16_t)buff[5];
-  val[0] = (val[0] * 256) + (int16_t)buff[4];
+  val[2] = (int16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+  val[1] = (int16_t)(buff[2] | ((uint16_t)buff[3] << 8));
+  val[0] = (int16_t)(buff[4] | ((uint16_t)buff[5] << 8));
 
   return ret;
 }
@@ -1481,8 +1467,8 @@ int32_t st1vafe6ax_dual_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *v
   */
 int32_t st1vafe6ax_ah_bio_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_AH_BIO_OUT_L, &buff[0], 2);
   if (ret != 0)
@@ -1490,8 +1476,7 @@ int32_t st1vafe6ax_ah_bio_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
     return ret;
   }
 
-  *val = (int16_t)buff[1];
-  *val = (*val * 256) + (int16_t)buff[0];
+  *val = (int16_t)(buff[0] | ((uint16_t)buff[1] << 8));
 
   return ret;
 }
@@ -1506,8 +1491,8 @@ int32_t st1vafe6ax_ah_bio_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
   */
 int32_t st1vafe6ax_odr_cal_reg_get(const stmdev_ctx_t *ctx, int8_t *val)
 {
-  st1vafe6ax_internal_freq_t internal_freq;
-  int32_t ret;
+  st1vafe6ax_internal_freq_t internal_freq = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INTERNAL_FREQ, (uint8_t *)&internal_freq, 1);
   if (ret != 0)
@@ -1531,13 +1516,13 @@ int32_t st1vafe6ax_odr_cal_reg_get(const stmdev_ctx_t *ctx, int8_t *val)
 int32_t st1vafe6ax_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address,
                                uint8_t *buf, uint8_t len)
 {
-  st1vafe6ax_page_address_t  page_address;
-  st1vafe6ax_page_sel_t page_sel;
-  st1vafe6ax_page_rw_t page_rw;
-  uint8_t msb;
-  uint8_t lsb;
-  int32_t ret;
-  uint8_t i ;
+  st1vafe6ax_page_address_t  page_address = {0};
+  st1vafe6ax_page_sel_t page_sel = {0};
+  st1vafe6ax_page_rw_t page_rw = {0};
+  uint8_t msb = {0};
+  uint8_t lsb = {0};
+  int32_t ret = {0};
+  uint8_t i = {0};
 
   msb = ((uint8_t)(address >> 8) & 0x0FU);
   lsb = (uint8_t)address & 0xFFU;
@@ -1564,8 +1549,8 @@ int32_t st1vafe6ax_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address,
   {
     goto exit;
   }
-  page_sel.page_sel = msb;
-  page_sel.not_used0 = 1; // Default value
+  page_sel.page_sel = msb & 0x0FU;
+  page_sel.not_used0 = 1U; // Default value
   ret += st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel,
                               1);
   if (ret != 0)
@@ -1582,7 +1567,7 @@ int32_t st1vafe6ax_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address,
     goto exit;
   }
 
-  for (i = 0; ((i < len) && (ret == 0)); i++)
+  for (i = 0; i < len; i++)
   {
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PAGE_VALUE, &buf[i], 1);
     if (ret != 0)
@@ -1592,7 +1577,7 @@ int32_t st1vafe6ax_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address,
     lsb++;
 
     /* Check if page wrap */
-    if (((lsb & 0xFFU) == 0x00U) && (ret == 0))
+    if ((lsb & 0xFFU) == 0x00U)
     {
       msb++;
       ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel, 1);
@@ -1601,8 +1586,8 @@ int32_t st1vafe6ax_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address,
         goto exit;
       }
 
-      page_sel.page_sel = msb;
-      page_sel.not_used0 = 1; // Default value
+      page_sel.page_sel = msb & 0x0FU;
+      page_sel.not_used0 = 1U; // Default value
       ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel,
                                  1);
       if (ret != 0)
@@ -1612,8 +1597,8 @@ int32_t st1vafe6ax_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address,
     }
   }
 
-  page_sel.page_sel = 0;
-  page_sel.not_used0 = 1;// Default value
+  page_sel.page_sel = 0U;
+  page_sel.not_used0 = 1U;// Default value
   ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel,
                              1);
   if (ret != 0)
@@ -1648,13 +1633,13 @@ exit:
 int32_t st1vafe6ax_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address,
                               uint8_t *buf, uint8_t len)
 {
-  st1vafe6ax_page_address_t  page_address;
-  st1vafe6ax_page_sel_t page_sel;
-  st1vafe6ax_page_rw_t page_rw;
-  uint8_t msb;
-  uint8_t lsb;
-  int32_t ret;
-  uint8_t i ;
+  st1vafe6ax_page_address_t  page_address = {0};
+  st1vafe6ax_page_sel_t page_sel = {0};
+  st1vafe6ax_page_rw_t page_rw = {0};
+  uint8_t msb = {0};
+  uint8_t lsb = {0};
+  int32_t ret = {0};
+  uint8_t i = {0};
 
   msb = ((uint8_t)(address >> 8) & 0x0FU);
   lsb = (uint8_t)address & 0xFFU;
@@ -1681,8 +1666,8 @@ int32_t st1vafe6ax_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address,
   {
     goto exit;
   }
-  page_sel.page_sel = msb;
-  page_sel.not_used0 = 1; // Default value
+  page_sel.page_sel = msb & 0x0FU;
+  page_sel.not_used0 = 1U; // Default value
   ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel,
                              1);
   if (ret != 0)
@@ -1699,7 +1684,7 @@ int32_t st1vafe6ax_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address,
     goto exit;
   }
 
-  for (i = 0; ((i < len) && (ret == 0)); i++)
+  for (i = 0; i < len; i++)
   {
     ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_PAGE_VALUE, &buf[i], 1);
     if (ret != 0)
@@ -1709,7 +1694,7 @@ int32_t st1vafe6ax_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address,
     lsb++;
 
     /* Check if page wrap */
-    if (((lsb & 0xFFU) == 0x00U) && (ret == 0))
+    if ((lsb & 0xFFU) == 0x00U)
     {
       msb++;
       ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel, 1);
@@ -1718,8 +1703,8 @@ int32_t st1vafe6ax_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address,
         goto exit;
       }
 
-      page_sel.page_sel = msb;
-      page_sel.not_used0 = 1; // Default value
+      page_sel.page_sel = msb & 0x0FU;
+      page_sel.not_used0 = 1U; // Default value
       ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel,
                                  1);
       if (ret != 0)
@@ -1729,8 +1714,8 @@ int32_t st1vafe6ax_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address,
     }
   }
 
-  page_sel.page_sel = 0;
-  page_sel.not_used0 = 1;// Default value
+  page_sel.page_sel = 0U;
+  page_sel.not_used0 = 1U;// Default value
   ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PAGE_SEL, (uint8_t *)&page_sel,
                              1);
   if (ret != 0)
@@ -1777,13 +1762,13 @@ exit:
   */
 int32_t st1vafe6ax_timestamp_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_functions_enable_t functions_enable;
-  int32_t ret;
+  st1vafe6ax_functions_enable_t functions_enable = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
   if (ret == 0)
   {
-    functions_enable.timestamp_en = val;
+    functions_enable.timestamp_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
   }
 
@@ -1800,8 +1785,8 @@ int32_t st1vafe6ax_timestamp_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_timestamp_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_functions_enable_t functions_enable;
-  int32_t ret;
+  st1vafe6ax_functions_enable_t functions_enable = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
   if (ret != 0)
@@ -1824,8 +1809,8 @@ int32_t st1vafe6ax_timestamp_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_timestamp_raw_get(const stmdev_ctx_t *ctx, uint32_t *val)
 {
-  uint8_t buff[4];
-  int32_t ret;
+  uint8_t buff[4] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TIMESTAMP0, &buff[0], 4);
   if (ret != 0)
@@ -1865,8 +1850,8 @@ int32_t st1vafe6ax_timestamp_raw_get(const stmdev_ctx_t *ctx, uint32_t *val)
 int32_t st1vafe6ax_filt_anti_spike_set(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_filt_anti_spike_t val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
 
@@ -1890,8 +1875,8 @@ int32_t st1vafe6ax_filt_anti_spike_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_anti_spike_get(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_filt_anti_spike_t *val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret != 0)
@@ -1927,9 +1912,9 @@ int32_t st1vafe6ax_filt_anti_spike_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_settling_mask_set(const stmdev_ctx_t *ctx,
                                           st1vafe6ax_filt_settling_mask_t val)
 {
-  st1vafe6ax_emb_func_cfg_t emb_func_cfg;
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_emb_func_cfg_t emb_func_cfg = {0};
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL4, (uint8_t *)&ctrl4, 1);
 
@@ -1966,9 +1951,9 @@ int32_t st1vafe6ax_filt_settling_mask_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_settling_mask_get(const stmdev_ctx_t *ctx,
                                           st1vafe6ax_filt_settling_mask_t *val)
 {
-  st1vafe6ax_emb_func_cfg_t emb_func_cfg;
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_emb_func_cfg_t emb_func_cfg = {0};
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL4, (uint8_t *)&ctrl4, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_EMB_FUNC_CFG, (uint8_t *)&emb_func_cfg, 1);
@@ -1996,8 +1981,8 @@ int32_t st1vafe6ax_filt_settling_mask_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_gy_lp1_bandwidth_set(const stmdev_ctx_t *ctx,
                                              st1vafe6ax_filt_gy_lp1_bandwidth_t val)
 {
-  st1vafe6ax_ctrl6_t ctrl6;
-  int32_t ret;
+  st1vafe6ax_ctrl6_t ctrl6 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL6, (uint8_t *)&ctrl6, 1);
   if (ret == 0)
@@ -2020,8 +2005,8 @@ int32_t st1vafe6ax_filt_gy_lp1_bandwidth_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_gy_lp1_bandwidth_get(const stmdev_ctx_t *ctx,
                                              st1vafe6ax_filt_gy_lp1_bandwidth_t *val)
 {
-  st1vafe6ax_ctrl6_t ctrl6;
-  int32_t ret;
+  st1vafe6ax_ctrl6_t ctrl6 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL6, (uint8_t *)&ctrl6, 1);
   if (ret != 0)
@@ -2080,14 +2065,14 @@ int32_t st1vafe6ax_filt_gy_lp1_bandwidth_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_filt_gy_lp1_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl7_t ctrl7;
-  int32_t ret;
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL7, (uint8_t *)&ctrl7, 1);
 
   if (ret == 0)
   {
-    ctrl7.lpf1_g_en = val;
+    ctrl7.lpf1_g_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL7, (uint8_t *)&ctrl7, 1);
   }
 
@@ -2104,8 +2089,8 @@ int32_t st1vafe6ax_filt_gy_lp1_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_filt_gy_lp1_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl7_t ctrl7;
-  int32_t ret;
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL7, (uint8_t *)&ctrl7, 1);
   if (ret != 0)
@@ -2129,9 +2114,9 @@ int32_t st1vafe6ax_filt_gy_lp1_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_filt_ah_bio_conf_set(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_filt_ah_bio_conf_t val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  st1vafe6ax_ctrl8_t ctrl8;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
@@ -2162,9 +2147,9 @@ int32_t st1vafe6ax_filt_ah_bio_conf_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_ah_bio_conf_get(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_filt_ah_bio_conf_t *val)
 {
-  st1vafe6ax_ctrl8_t ctrl8;
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
@@ -2191,8 +2176,8 @@ int32_t st1vafe6ax_filt_ah_bio_conf_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_xl_lp2_bandwidth_set(const stmdev_ctx_t *ctx,
                                              st1vafe6ax_filt_xl_lp2_bandwidth_t val)
 {
-  st1vafe6ax_ctrl8_t ctrl8;
-  int32_t ret;
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
   if (ret == 0)
@@ -2215,8 +2200,8 @@ int32_t st1vafe6ax_filt_xl_lp2_bandwidth_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_xl_lp2_bandwidth_get(const stmdev_ctx_t *ctx,
                                              st1vafe6ax_filt_xl_lp2_bandwidth_t *val)
 {
-  st1vafe6ax_ctrl8_t ctrl8;
-  int32_t ret;
+  st1vafe6ax_ctrl8_t ctrl8 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL8, (uint8_t *)&ctrl8, 1);
   if (ret != 0)
@@ -2275,13 +2260,13 @@ int32_t st1vafe6ax_filt_xl_lp2_bandwidth_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_filt_xl_lp2_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret == 0)
   {
-    ctrl9.lpf2_xl_en = val;
+    ctrl9.lpf2_xl_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   }
 
@@ -2298,8 +2283,8 @@ int32_t st1vafe6ax_filt_xl_lp2_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_filt_xl_lp2_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret != 0)
@@ -2322,13 +2307,13 @@ int32_t st1vafe6ax_filt_xl_lp2_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_filt_xl_hp_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret == 0)
   {
-    ctrl9.hp_slope_xl_en = val;
+    ctrl9.hp_slope_xl_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   }
 
@@ -2345,8 +2330,8 @@ int32_t st1vafe6ax_filt_xl_hp_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_filt_xl_hp_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret != 0)
@@ -2369,13 +2354,13 @@ int32_t st1vafe6ax_filt_xl_hp_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_filt_xl_fast_settling_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret == 0)
   {
-    ctrl9.xl_fastsettl_mode = val;
+    ctrl9.xl_fastsettl_mode = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   }
 
@@ -2392,8 +2377,8 @@ int32_t st1vafe6ax_filt_xl_fast_settling_set(const stmdev_ctx_t *ctx, uint8_t va
   */
 int32_t st1vafe6ax_filt_xl_fast_settling_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret != 0)
@@ -2417,8 +2402,8 @@ int32_t st1vafe6ax_filt_xl_fast_settling_get(const stmdev_ctx_t *ctx, uint8_t *v
 int32_t st1vafe6ax_filt_xl_hp_mode_set(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_filt_xl_hp_mode_t val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret == 0)
@@ -2441,8 +2426,8 @@ int32_t st1vafe6ax_filt_xl_hp_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_xl_hp_mode_get(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_filt_xl_hp_mode_t *val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret != 0)
@@ -2478,9 +2463,9 @@ int32_t st1vafe6ax_filt_xl_hp_mode_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_wkup_act_feed_set(const stmdev_ctx_t *ctx,
                                           st1vafe6ax_filt_wkup_act_feed_t val)
 {
-  st1vafe6ax_wake_up_ths_t wake_up_ths;
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_wake_up_ths_t wake_up_ths = {0};
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
@@ -2493,16 +2478,14 @@ int32_t st1vafe6ax_filt_wkup_act_feed_set(const stmdev_ctx_t *ctx,
   tap_cfg0.slope_fds = (uint8_t)val & 0x01U;
   wake_up_ths.usr_off_on_wu = ((uint8_t)val & 0x02U) >> 1;
 
-  if (ret == 0)
-  {
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
 
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
-  }
-  if (ret == 0)
+  if (ret != 0)
   {
-
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
+    return ret;
   }
+
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
 
   return ret;
 }
@@ -2518,9 +2501,9 @@ int32_t st1vafe6ax_filt_wkup_act_feed_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_wkup_act_feed_get(const stmdev_ctx_t *ctx,
                                           st1vafe6ax_filt_wkup_act_feed_t *val)
 {
-  st1vafe6ax_wake_up_ths_t wake_up_ths;
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_wake_up_ths_t wake_up_ths = {0};
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
@@ -2561,8 +2544,8 @@ int32_t st1vafe6ax_filt_wkup_act_feed_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_mask_trigger_xl_settl_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
 
@@ -2585,8 +2568,8 @@ int32_t st1vafe6ax_mask_trigger_xl_settl_set(const stmdev_ctx_t *ctx, uint8_t va
   */
 int32_t st1vafe6ax_mask_trigger_xl_settl_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   if (ret != 0)
@@ -2611,8 +2594,8 @@ int32_t st1vafe6ax_mask_trigger_xl_settl_get(const stmdev_ctx_t *ctx, uint8_t *v
 int32_t st1vafe6ax_filt_sixd_feed_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_filt_sixd_feed_t val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   if (ret == 0)
@@ -2635,8 +2618,8 @@ int32_t st1vafe6ax_filt_sixd_feed_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_filt_sixd_feed_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_filt_sixd_feed_t *val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   if (ret != 0)
@@ -2684,13 +2667,13 @@ int32_t st1vafe6ax_filt_sixd_feed_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_ui_sdo_pull_up_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_pin_ctrl_t pin_ctrl;
-  int32_t ret;
+  st1vafe6ax_pin_ctrl_t pin_ctrl = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_PIN_CTRL, (uint8_t *)&pin_ctrl, 1);
   if (ret == 0)
   {
-    pin_ctrl.sdo_pu_en = val;
+    pin_ctrl.sdo_pu_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_PIN_CTRL, (uint8_t *)&pin_ctrl, 1);
   }
 
@@ -2707,8 +2690,8 @@ int32_t st1vafe6ax_ui_sdo_pull_up_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_ui_sdo_pull_up_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_pin_ctrl_t pin_ctrl;
-  int32_t ret;
+  st1vafe6ax_pin_ctrl_t pin_ctrl = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_PIN_CTRL, (uint8_t *)&pin_ctrl, 1);
   if (ret != 0)
@@ -2732,8 +2715,8 @@ int32_t st1vafe6ax_ui_sdo_pull_up_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_ui_i2c_i3c_mode_set(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_ui_i2c_i3c_mode_t val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret == 0)
@@ -2756,8 +2739,8 @@ int32_t st1vafe6ax_ui_i2c_i3c_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_ui_i2c_i3c_mode_get(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_ui_i2c_i3c_mode_t *val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret != 0)
@@ -2792,8 +2775,8 @@ int32_t st1vafe6ax_ui_i2c_i3c_mode_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_spi_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_spi_mode_t val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret == 0)
@@ -2815,8 +2798,8 @@ int32_t st1vafe6ax_spi_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_spi_mode_t v
   */
 int32_t st1vafe6ax_spi_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_spi_mode_t *val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret != 0)
@@ -2851,8 +2834,8 @@ int32_t st1vafe6ax_spi_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_spi_mode_t *
   */
 int32_t st1vafe6ax_ui_sda_pull_up_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret == 0)
@@ -2874,8 +2857,8 @@ int32_t st1vafe6ax_ui_sda_pull_up_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_ui_sda_pull_up_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret != 0)
@@ -2899,8 +2882,8 @@ int32_t st1vafe6ax_ui_sda_pull_up_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_i3c_ibi_time_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_i3c_ibi_time_t val)
 {
-  st1vafe6ax_ctrl5_t ctrl5;
-  int32_t ret;
+  st1vafe6ax_ctrl5_t ctrl5 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL5, (uint8_t *)&ctrl5, 1);
   if (ret == 0)
@@ -2923,8 +2906,8 @@ int32_t st1vafe6ax_i3c_ibi_time_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_i3c_ibi_time_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_i3c_ibi_time_t *val)
 {
-  st1vafe6ax_ctrl5_t ctrl5;
-  int32_t ret;
+  st1vafe6ax_ctrl5_t ctrl5 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL5, (uint8_t *)&ctrl5, 1);
   if (ret != 0)
@@ -2980,8 +2963,8 @@ int32_t st1vafe6ax_i3c_ibi_time_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_int_pin_mode_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_int_pin_mode_t val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret == 0)
@@ -3004,8 +2987,8 @@ int32_t st1vafe6ax_int_pin_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_int_pin_mode_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_int_pin_mode_t *val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret != 0)
@@ -3041,8 +3024,8 @@ int32_t st1vafe6ax_int_pin_mode_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_pin_polarity_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_pin_polarity_t val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret == 0)
@@ -3065,8 +3048,8 @@ int32_t st1vafe6ax_pin_polarity_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_pin_polarity_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_pin_polarity_t *val)
 {
-  st1vafe6ax_if_cfg_t if_cfg;
-  int32_t ret;
+  st1vafe6ax_if_cfg_t if_cfg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_IF_CFG, (uint8_t *)&if_cfg, 1);
   if (ret != 0)
@@ -3102,19 +3085,19 @@ int32_t st1vafe6ax_pin_polarity_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_pin_int1_route_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_pin_int_route_t val)
 {
-  st1vafe6ax_functions_enable_t functions_enable;
-  st1vafe6ax_pin_int_route_t  pin_int2_route;
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  st1vafe6ax_emb_func_int1_t emb_func_int1;
-  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg;
-  st1vafe6ax_int2_ctrl_t int2_ctrl;
-  st1vafe6ax_int1_ctrl_t int1_ctrl;
-  st1vafe6ax_fsm_int1_t fsm_int1;
-  st1vafe6ax_mlc_int1_t mlc_int1;
-  st1vafe6ax_md1_cfg_t md1_cfg;
-  st1vafe6ax_md2_cfg_t md2_cfg;
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_functions_enable_t functions_enable = {0};
+  st1vafe6ax_pin_int_route_t  pin_int2_route = {0};
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  st1vafe6ax_emb_func_int1_t emb_func_int1 = {0};
+  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg = {0};
+  st1vafe6ax_int2_ctrl_t int2_ctrl = {0};
+  st1vafe6ax_int1_ctrl_t int1_ctrl = {0};
+  st1vafe6ax_fsm_int1_t fsm_int1 = {0};
+  st1vafe6ax_mlc_int1_t mlc_int1 = {0};
+  st1vafe6ax_md1_cfg_t md1_cfg = {0};
+  st1vafe6ax_md2_cfg_t md2_cfg = {0};
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -3338,17 +3321,17 @@ int32_t st1vafe6ax_pin_int1_route_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_pin_int1_route_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_pin_int_route_t *val)
 {
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  st1vafe6ax_emb_func_int1_t emb_func_int1;
-  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg;
-  st1vafe6ax_int1_ctrl_t int1_ctrl;
-  st1vafe6ax_int2_ctrl_t int2_ctrl;
-  st1vafe6ax_fsm_int1_t fsm_int1;
-  st1vafe6ax_mlc_int1_t mlc_int1;
-  st1vafe6ax_md1_cfg_t md1_cfg;
-  st1vafe6ax_md2_cfg_t md2_cfg;
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  st1vafe6ax_emb_func_int1_t emb_func_int1 = {0};
+  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg = {0};
+  st1vafe6ax_int1_ctrl_t int1_ctrl = {0};
+  st1vafe6ax_int2_ctrl_t int2_ctrl = {0};
+  st1vafe6ax_fsm_int1_t fsm_int1 = {0};
+  st1vafe6ax_mlc_int1_t mlc_int1 = {0};
+  st1vafe6ax_md1_cfg_t md1_cfg = {0};
+  st1vafe6ax_md2_cfg_t md2_cfg = {0};
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL4, (uint8_t *)&ctrl4, 1);
@@ -3455,18 +3438,18 @@ int32_t st1vafe6ax_pin_int1_route_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_pin_int2_route_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_pin_int_route_t val)
 {
-  st1vafe6ax_functions_enable_t functions_enable;
-  st1vafe6ax_pin_int_route_t  pin_int1_route;
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  st1vafe6ax_emb_func_int2_t emb_func_int2;
-  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg;
-  st1vafe6ax_int2_ctrl_t int2_ctrl;
-  st1vafe6ax_fsm_int2_t fsm_int2;
-  st1vafe6ax_mlc_int2_t mlc_int2;
-  st1vafe6ax_ctrl7_t ctrl7;
-  st1vafe6ax_md2_cfg_t md2_cfg;
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_functions_enable_t functions_enable = {0};
+  st1vafe6ax_pin_int_route_t  pin_int1_route = {0};
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  st1vafe6ax_emb_func_int2_t emb_func_int2 = {0};
+  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg = {0};
+  st1vafe6ax_int2_ctrl_t int2_ctrl = {0};
+  st1vafe6ax_fsm_int2_t fsm_int2 = {0};
+  st1vafe6ax_mlc_int2_t mlc_int2 = {0};
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  st1vafe6ax_md2_cfg_t md2_cfg = {0};
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
@@ -3670,16 +3653,16 @@ int32_t st1vafe6ax_pin_int2_route_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_pin_int2_route_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_pin_int_route_t *val)
 {
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  st1vafe6ax_emb_func_int2_t emb_func_int2;
-  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg;
-  st1vafe6ax_int2_ctrl_t int2_ctrl;
-  st1vafe6ax_fsm_int2_t fsm_int2;
-  st1vafe6ax_mlc_int2_t mlc_int2;
-  st1vafe6ax_ctrl7_t ctrl7;
-  st1vafe6ax_md2_cfg_t md2_cfg;
-  st1vafe6ax_ctrl4_t ctrl4;
-  int32_t ret;
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  st1vafe6ax_emb_func_int2_t emb_func_int2 = {0};
+  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg = {0};
+  st1vafe6ax_int2_ctrl_t int2_ctrl = {0};
+  st1vafe6ax_fsm_int2_t fsm_int2 = {0};
+  st1vafe6ax_mlc_int2_t mlc_int2 = {0};
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  st1vafe6ax_md2_cfg_t md2_cfg = {0};
+  st1vafe6ax_ctrl4_t ctrl4 = {0};
+  int32_t ret = {0};
 
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL4, (uint8_t *)&ctrl4, 1);
@@ -3784,13 +3767,13 @@ int32_t st1vafe6ax_pin_int2_route_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_pin_int_en_when_i2c_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl5_t ctrl5;
-  int32_t ret;
+  st1vafe6ax_ctrl5_t ctrl5 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL5, (uint8_t *)&ctrl5, 1);
   if (ret == 0)
   {
-    ctrl5.int_en_i3c = val;
+    ctrl5.int_en_i3c = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL5, (uint8_t *)&ctrl5, 1);
   }
 
@@ -3807,8 +3790,8 @@ int32_t st1vafe6ax_pin_int_en_when_i2c_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_pin_int_en_when_i2c_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl5_t ctrl5;
-  int32_t ret;
+  st1vafe6ax_ctrl5_t ctrl5 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL5, (uint8_t *)&ctrl5, 1);
   if (ret != 0)
@@ -3832,9 +3815,9 @@ int32_t st1vafe6ax_pin_int_en_when_i2c_get(const stmdev_ctx_t *ctx, uint8_t *val
 int32_t st1vafe6ax_int_notification_set(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_int_notification_t val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  st1vafe6ax_page_rw_t page_rw;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  st1vafe6ax_page_rw_t page_rw = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   if (ret == 0)
@@ -3875,9 +3858,9 @@ int32_t st1vafe6ax_int_notification_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_int_notification_get(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_int_notification_t *val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  st1vafe6ax_page_rw_t page_rw;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  st1vafe6ax_page_rw_t page_rw = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   if (ret == 0)
@@ -3945,8 +3928,8 @@ int32_t st1vafe6ax_int_notification_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_act_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_act_mode_t val)
 {
-  st1vafe6ax_functions_enable_t functions_enable;
-  int32_t ret;
+  st1vafe6ax_functions_enable_t functions_enable = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
   if (ret == 0)
@@ -3968,8 +3951,8 @@ int32_t st1vafe6ax_act_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_act_mode_t v
   */
 int32_t st1vafe6ax_act_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_act_mode_t *val)
 {
-  st1vafe6ax_functions_enable_t functions_enable;
-  int32_t ret;
+  st1vafe6ax_functions_enable_t functions_enable = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNCTIONS_ENABLE, (uint8_t *)&functions_enable, 1);
   if (ret != 0)
@@ -4013,8 +3996,8 @@ int32_t st1vafe6ax_act_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_act_mode_t *
 int32_t st1vafe6ax_act_from_sleep_to_act_dur_set(const stmdev_ctx_t *ctx,
                                                  st1vafe6ax_act_from_sleep_to_act_dur_t val)
 {
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  int32_t ret;
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
   if (ret == 0)
@@ -4037,8 +4020,8 @@ int32_t st1vafe6ax_act_from_sleep_to_act_dur_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_act_from_sleep_to_act_dur_get(const stmdev_ctx_t *ctx,
                                                  st1vafe6ax_act_from_sleep_to_act_dur_t *val)
 {
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  int32_t ret;
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
   if (ret != 0)
@@ -4082,8 +4065,8 @@ int32_t st1vafe6ax_act_from_sleep_to_act_dur_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_act_sleep_xl_odr_set(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_act_sleep_xl_odr_t val)
 {
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  int32_t ret;
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
   if (ret == 0)
@@ -4106,8 +4089,8 @@ int32_t st1vafe6ax_act_sleep_xl_odr_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_act_sleep_xl_odr_get(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_act_sleep_xl_odr_t *val)
 {
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  int32_t ret;
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
   if (ret != 0)
@@ -4151,11 +4134,11 @@ int32_t st1vafe6ax_act_sleep_xl_odr_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_act_thresholds_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_act_thresholds_t val)
 {
-  st1vafe6ax_inactivity_ths_t inactivity_ths;
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  st1vafe6ax_wake_up_ths_t wake_up_ths;
-  int32_t ret;
-  float_t tmp;
+  st1vafe6ax_inactivity_ths_t inactivity_ths = {0};
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  st1vafe6ax_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
+  float_t tmp = 0.0f;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_THS, (uint8_t *)&inactivity_ths, 1);
@@ -4166,71 +4149,71 @@ int32_t st1vafe6ax_act_thresholds_set(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  if ((val.wk_ths_mg < (uint32_t)(7.8125f * 63.0f))
-      && (val.inact_ths_mg < (uint32_t)(7.8125f * 63.0f)))
+  if ((val.wk_ths_mg < 492u) // 7.8125 * 63.0
+      && (val.inact_ths_mg < 492u)) // 7.8125 * 63.0
   {
     inactivity_dur.wu_inact_ths_w = 0;
 
     tmp = (float_t)val.inact_ths_mg / 7.8125f;
-    inactivity_ths.inact_ths = (uint8_t)tmp;
+    inactivity_ths.inact_ths = (uint8_t)tmp & 0x3FU;
 
     tmp = (float_t)val.wk_ths_mg / 7.8125f;
-    wake_up_ths.wk_ths = (uint8_t)tmp;
+    wake_up_ths.wk_ths = (uint8_t)tmp & 0x3FU;
   }
-  else if ((val.wk_ths_mg < (uint32_t)(15.625f * 63.0f))
-           && (val.inact_ths_mg < (uint32_t)(15.625f * 63.0f)))
+  else if ((val.wk_ths_mg < 984u) // 15.625 * 63.0
+           && (val.inact_ths_mg < 984u)) // 15.625 * 63.0
   {
     inactivity_dur.wu_inact_ths_w = 1;
 
     tmp = (float_t)val.inact_ths_mg / 15.625f;
-    inactivity_ths.inact_ths = (uint8_t)tmp;
+    inactivity_ths.inact_ths = (uint8_t)tmp & 0x3FU;
 
     tmp = (float_t)val.wk_ths_mg / 15.625f;
-    wake_up_ths.wk_ths = (uint8_t)tmp;
+    wake_up_ths.wk_ths = (uint8_t)tmp & 0x3FU;
   }
-  else if ((val.wk_ths_mg < (uint32_t)(31.25f * 63.0f))
-           && (val.inact_ths_mg < (uint32_t)(31.25f * 63.0f)))
+  else if ((val.wk_ths_mg < 1968u)  // 31.25 * 63.0
+           && (val.inact_ths_mg < 1968u)) // 31.25 * 63.0
   {
     inactivity_dur.wu_inact_ths_w = 2;
 
     tmp = (float_t)val.inact_ths_mg / 31.25f;
-    inactivity_ths.inact_ths = (uint8_t)tmp;
+    inactivity_ths.inact_ths = (uint8_t)tmp & 0x3FU;
 
     tmp = (float_t)val.wk_ths_mg / 31.25f;
-    wake_up_ths.wk_ths = (uint8_t)tmp;
+    wake_up_ths.wk_ths = (uint8_t)tmp & 0x3FU;
   }
-  else if ((val.wk_ths_mg < (uint32_t)(62.5f * 63.0f))
-           && (val.inact_ths_mg < (uint32_t)(62.5f * 63.0f)))
+  else if ((val.wk_ths_mg < 3937u) // 62.5 * 63.0
+           && (val.inact_ths_mg < 3937u)) // 62.5 * 63.0
   {
     inactivity_dur.wu_inact_ths_w = 3;
 
     tmp = (float_t)val.inact_ths_mg / 62.5f;
-    inactivity_ths.inact_ths = (uint8_t)tmp;
+    inactivity_ths.inact_ths = (uint8_t)tmp & 0x3FU;
 
     tmp = (float_t)val.wk_ths_mg / 62.5f;
-    wake_up_ths.wk_ths = (uint8_t)tmp;
+    wake_up_ths.wk_ths = (uint8_t)tmp & 0x3FU;
   }
-  else if ((val.wk_ths_mg < (uint32_t)(125.0f * 63.0f))
-           && (val.inact_ths_mg < (uint32_t)(125.0f * 63.0f)))
+  else if ((val.wk_ths_mg < 7875u) // 125.0 * 63.0
+           && (val.inact_ths_mg < 7875u)) // 125.0 * 63.0
   {
     inactivity_dur.wu_inact_ths_w = 4;
 
     tmp = (float_t)val.inact_ths_mg / 125.0f;
-    inactivity_ths.inact_ths = (uint8_t)tmp;
+    inactivity_ths.inact_ths = (uint8_t)tmp & 0x3FU;
 
     tmp = (float_t)val.wk_ths_mg / 125.0f;
-    wake_up_ths.wk_ths = (uint8_t)tmp;
+    wake_up_ths.wk_ths = (uint8_t)tmp & 0x3FU;
   }
-  else if ((val.wk_ths_mg < (uint32_t)(250.0f * 63.0f))
-           && (val.inact_ths_mg < (uint32_t)(250.0f * 63.0f)))
+  else if ((val.wk_ths_mg < 15750u) // 250.0 * 63.0
+           && (val.inact_ths_mg < 15750u)) // 250.0 * 63.0
   {
     inactivity_dur.wu_inact_ths_w = 5;
 
     tmp = (float_t)val.inact_ths_mg / 250.0f;
-    inactivity_ths.inact_ths = (uint8_t)tmp;
+    inactivity_ths.inact_ths = (uint8_t)tmp & 0x3FU;
 
     tmp = (float_t)val.wk_ths_mg / 250.0f;
-    wake_up_ths.wk_ths = (uint8_t)tmp;
+    wake_up_ths.wk_ths = (uint8_t)tmp & 0x3FU;
   }
   else // out of limit
   {
@@ -4239,20 +4222,20 @@ int32_t st1vafe6ax_act_thresholds_set(const stmdev_ctx_t *ctx,
     wake_up_ths.wk_ths = 0x3FU;
   }
 
-  if (ret == 0)
-  {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
-  }
-  if (ret == 0)
-  {
 
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_INACTIVITY_THS, (uint8_t *)&inactivity_ths, 1);
-  }
-  if (ret == 0)
-  {
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
 
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
+  if (ret != 0)
+  {
+    return ret;
   }
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_INACTIVITY_THS, (uint8_t *)&inactivity_ths, 1);
+
+  if (ret != 0)
+  {
+    return ret;
+  }
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
 
   return ret;
 }
@@ -4268,11 +4251,11 @@ int32_t st1vafe6ax_act_thresholds_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_act_thresholds_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_act_thresholds_t *val)
 {
-  st1vafe6ax_inactivity_dur_t inactivity_dur;
-  st1vafe6ax_inactivity_ths_t inactivity_ths;
-  st1vafe6ax_wake_up_ths_t wake_up_ths;
-  int32_t ret;
-  float_t tmp;
+  st1vafe6ax_inactivity_dur_t inactivity_dur = {0};
+  st1vafe6ax_inactivity_ths_t inactivity_ths = {0};
+  st1vafe6ax_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
+  float_t tmp = 0.0f;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_DUR, (uint8_t *)&inactivity_dur, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_INACTIVITY_THS, (uint8_t *)&inactivity_ths, 1);
@@ -4348,8 +4331,8 @@ int32_t st1vafe6ax_act_thresholds_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_act_wkup_time_windows_set(const stmdev_ctx_t *ctx,
                                              st1vafe6ax_act_wkup_time_windows_t val)
 {
-  st1vafe6ax_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  st1vafe6ax_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_DUR, (uint8_t *)&wake_up_dur, 1);
   if (ret == 0)
@@ -4373,8 +4356,8 @@ int32_t st1vafe6ax_act_wkup_time_windows_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_act_wkup_time_windows_get(const stmdev_ctx_t *ctx,
                                              st1vafe6ax_act_wkup_time_windows_t *val)
 {
-  st1vafe6ax_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  st1vafe6ax_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_DUR, (uint8_t *)&wake_up_dur, 1);
   if (ret != 0)
@@ -4412,8 +4395,8 @@ int32_t st1vafe6ax_act_wkup_time_windows_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_detection_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_tap_detection_t val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   if (ret == 0)
@@ -4438,8 +4421,8 @@ int32_t st1vafe6ax_tap_detection_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_detection_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_tap_detection_t *val)
 {
-  st1vafe6ax_tap_cfg0_t tap_cfg0;
-  int32_t ret;
+  st1vafe6ax_tap_cfg0_t tap_cfg0 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG0, (uint8_t *)&tap_cfg0, 1);
   if (ret != 0)
@@ -4465,10 +4448,10 @@ int32_t st1vafe6ax_tap_detection_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_thresholds_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_tap_thresholds_t val)
 {
-  st1vafe6ax_tap_ths_6d_t tap_ths_6d;
-  st1vafe6ax_tap_cfg2_t tap_cfg2;
-  st1vafe6ax_tap_cfg1_t tap_cfg1;
-  int32_t ret;
+  st1vafe6ax_tap_ths_6d_t tap_ths_6d = {0};
+  st1vafe6ax_tap_cfg2_t tap_cfg2 = {0};
+  st1vafe6ax_tap_cfg1_t tap_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG1, (uint8_t *)&tap_cfg1, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG2, (uint8_t *)&tap_cfg2, 1);
@@ -4482,18 +4465,17 @@ int32_t st1vafe6ax_tap_thresholds_set(const stmdev_ctx_t *ctx,
   tap_cfg2.tap_ths_y = val.y;
   tap_ths_6d.tap_ths_x = val.x;
 
-  if (ret == 0)
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_THS_6D, (uint8_t *)&tap_ths_6d, 1);
+  if (ret != 0)
   {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_THS_6D, (uint8_t *)&tap_ths_6d, 1);
+    return ret;
   }
-  if (ret == 0)
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_CFG2, (uint8_t *)&tap_cfg2, 1);
+  if (ret != 0)
   {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_CFG2, (uint8_t *)&tap_cfg2, 1);
+    return ret;
   }
-  if (ret == 0)
-  {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_CFG1, (uint8_t *)&tap_cfg1, 1);
-  }
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_TAP_CFG1, (uint8_t *)&tap_cfg1, 1);
 
   return ret;
 }
@@ -4509,10 +4491,10 @@ int32_t st1vafe6ax_tap_thresholds_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_thresholds_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_tap_thresholds_t *val)
 {
-  st1vafe6ax_tap_ths_6d_t tap_ths_6d;
-  st1vafe6ax_tap_cfg2_t tap_cfg2;
-  st1vafe6ax_tap_cfg1_t tap_cfg1;
-  int32_t ret;
+  st1vafe6ax_tap_ths_6d_t tap_ths_6d = {0};
+  st1vafe6ax_tap_cfg2_t tap_cfg2 = {0};
+  st1vafe6ax_tap_cfg1_t tap_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG1, (uint8_t *)&tap_cfg1, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG2, (uint8_t *)&tap_cfg2, 1);
@@ -4540,8 +4522,8 @@ int32_t st1vafe6ax_tap_thresholds_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_axis_priority_set(const stmdev_ctx_t *ctx,
                                          st1vafe6ax_tap_axis_priority_t val)
 {
-  st1vafe6ax_tap_cfg1_t tap_cfg1;
-  int32_t ret;
+  st1vafe6ax_tap_cfg1_t tap_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG1, (uint8_t *)&tap_cfg1, 1);
   if (ret == 0)
@@ -4564,8 +4546,8 @@ int32_t st1vafe6ax_tap_axis_priority_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_axis_priority_get(const stmdev_ctx_t *ctx,
                                          st1vafe6ax_tap_axis_priority_t *val)
 {
-  st1vafe6ax_tap_cfg1_t tap_cfg1;
-  int32_t ret;
+  st1vafe6ax_tap_cfg1_t tap_cfg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_CFG1, (uint8_t *)&tap_cfg1, 1);
   if (ret != 0)
@@ -4626,8 +4608,8 @@ int32_t st1vafe6ax_tap_axis_priority_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_time_windows_set(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_tap_time_windows_t val)
 {
-  st1vafe6ax_tap_dur_t tap_dur;
-  int32_t ret;
+  st1vafe6ax_tap_dur_t tap_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_DUR, (uint8_t *)&tap_dur, 1);
   if (ret == 0)
@@ -4652,8 +4634,8 @@ int32_t st1vafe6ax_tap_time_windows_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_tap_time_windows_get(const stmdev_ctx_t *ctx,
                                         st1vafe6ax_tap_time_windows_t *val)
 {
-  st1vafe6ax_tap_dur_t tap_dur;
-  int32_t ret;
+  st1vafe6ax_tap_dur_t tap_dur = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_DUR, (uint8_t *)&tap_dur, 1);
   if (ret != 0)
@@ -4678,8 +4660,8 @@ int32_t st1vafe6ax_tap_time_windows_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_tap_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_tap_mode_t val)
 {
-  st1vafe6ax_wake_up_ths_t wake_up_ths;
-  int32_t ret;
+  st1vafe6ax_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
   if (ret == 0)
@@ -4701,8 +4683,8 @@ int32_t st1vafe6ax_tap_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_tap_mode_t v
   */
 int32_t st1vafe6ax_tap_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_tap_mode_t *val)
 {
-  st1vafe6ax_wake_up_ths_t wake_up_ths;
-  int32_t ret;
+  st1vafe6ax_wake_up_ths_t wake_up_ths = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_THS, (uint8_t *)&wake_up_ths, 1);
   if (ret != 0)
@@ -4751,8 +4733,8 @@ int32_t st1vafe6ax_tap_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_tap_mode_t *
 int32_t st1vafe6ax_6d_threshold_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_6d_threshold_t val)
 {
-  st1vafe6ax_tap_ths_6d_t tap_ths_6d;
-  int32_t ret;
+  st1vafe6ax_tap_ths_6d_t tap_ths_6d = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_THS_6D, (uint8_t *)&tap_ths_6d, 1);
   if (ret == 0)
@@ -4775,8 +4757,8 @@ int32_t st1vafe6ax_6d_threshold_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_6d_threshold_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_6d_threshold_t *val)
 {
-  st1vafe6ax_tap_ths_6d_t tap_ths_6d;
-  int32_t ret;
+  st1vafe6ax_tap_ths_6d_t tap_ths_6d = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_TAP_THS_6D, (uint8_t *)&tap_ths_6d, 1);
   if (ret != 0)
@@ -4832,9 +4814,9 @@ int32_t st1vafe6ax_6d_threshold_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_ff_time_windows_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_wake_up_dur_t wake_up_dur;
-  st1vafe6ax_free_fall_t free_fall;
-  int32_t ret;
+  st1vafe6ax_wake_up_dur_t wake_up_dur = {0};
+  st1vafe6ax_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_DUR, (uint8_t *)&wake_up_dur, 1);
   if (ret == 0)
@@ -4866,9 +4848,9 @@ int32_t st1vafe6ax_ff_time_windows_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_ff_time_windows_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_wake_up_dur_t wake_up_dur;
-  st1vafe6ax_free_fall_t free_fall;
-  int32_t ret;
+  st1vafe6ax_wake_up_dur_t wake_up_dur = {0};
+  st1vafe6ax_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_WAKE_UP_DUR, (uint8_t *)&wake_up_dur, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FREE_FALL, (uint8_t *)&free_fall, 1);
@@ -4877,7 +4859,7 @@ int32_t st1vafe6ax_ff_time_windows_get(const stmdev_ctx_t *ctx, uint8_t *val)
     return ret;
   }
 
-  *val = (wake_up_dur.ff_dur << 5) + free_fall.ff_dur;
+  *val = (uint8_t)((wake_up_dur.ff_dur << 5) | free_fall.ff_dur);
 
   return ret;
 }
@@ -4893,8 +4875,8 @@ int32_t st1vafe6ax_ff_time_windows_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_ff_thresholds_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_ff_thresholds_t val)
 {
-  st1vafe6ax_free_fall_t free_fall;
-  int32_t ret;
+  st1vafe6ax_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FREE_FALL, (uint8_t *)&free_fall, 1);
   if (ret == 0)
@@ -4917,8 +4899,8 @@ int32_t st1vafe6ax_ff_thresholds_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_ff_thresholds_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_ff_thresholds_t *val)
 {
-  st1vafe6ax_free_fall_t free_fall;
-  int32_t ret;
+  st1vafe6ax_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FREE_FALL, (uint8_t *)&free_fall, 1);
   if (ret != 0)
@@ -4989,8 +4971,8 @@ int32_t st1vafe6ax_ff_thresholds_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_fifo_ctrl1_t fifo_ctrl1;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl1_t fifo_ctrl1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL1, (uint8_t *)&fifo_ctrl1, 1);
 
@@ -5013,8 +4995,8 @@ int32_t st1vafe6ax_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_fifo_watermark_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_fifo_ctrl1_t fifo_ctrl1;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl1_t fifo_ctrl1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL1, (uint8_t *)&fifo_ctrl1, 1);
   if (ret != 0)
@@ -5037,13 +5019,13 @@ int32_t st1vafe6ax_fifo_watermark_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_fifo_xl_dual_fsm_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret == 0)
   {
-    fifo_ctrl2.xl_dualc_batch_from_fsm = val;
+    fifo_ctrl2.xl_dualc_batch_from_fsm = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   }
 
@@ -5060,8 +5042,8 @@ int32_t st1vafe6ax_fifo_xl_dual_fsm_batch_set(const stmdev_ctx_t *ctx, uint8_t v
   */
 int32_t st1vafe6ax_fifo_xl_dual_fsm_batch_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret != 0)
@@ -5085,8 +5067,8 @@ int32_t st1vafe6ax_fifo_xl_dual_fsm_batch_get(const stmdev_ctx_t *ctx, uint8_t *
 int32_t st1vafe6ax_fifo_compress_algo_set(const stmdev_ctx_t *ctx,
                                           st1vafe6ax_fifo_compress_algo_t val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret == 0)
@@ -5109,8 +5091,8 @@ int32_t st1vafe6ax_fifo_compress_algo_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_compress_algo_get(const stmdev_ctx_t *ctx,
                                           st1vafe6ax_fifo_compress_algo_t *val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret != 0)
@@ -5154,13 +5136,13 @@ int32_t st1vafe6ax_fifo_compress_algo_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_virtual_sens_odr_chg_set(const stmdev_ctx_t *ctx,
                                                  uint8_t val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret == 0)
   {
-    fifo_ctrl2.odr_chg_en = val;
+    fifo_ctrl2.odr_chg_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   }
 
@@ -5178,8 +5160,8 @@ int32_t st1vafe6ax_fifo_virtual_sens_odr_chg_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_virtual_sens_odr_chg_get(const stmdev_ctx_t *ctx,
                                                  uint8_t *val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret != 0)
@@ -5203,15 +5185,15 @@ int32_t st1vafe6ax_fifo_virtual_sens_odr_chg_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_compress_algo_real_time_set(const stmdev_ctx_t *ctx,
                                                     uint8_t val)
 {
-  st1vafe6ax_emb_func_en_b_t emb_func_en_b;
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
+  st1vafe6ax_emb_func_en_b_t emb_func_en_b = {0};
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
 
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret == 0)
   {
-    fifo_ctrl2.fifo_compr_rt_en = val;
+    fifo_ctrl2.fifo_compr_rt_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   }
 
@@ -5225,7 +5207,7 @@ int32_t st1vafe6ax_fifo_compress_algo_real_time_set(const stmdev_ctx_t *ctx,
     }
     if (ret == 0)
     {
-      emb_func_en_b.fifo_compr_en = val;
+      emb_func_en_b.fifo_compr_en = val & 0x01U;
       ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_EN_B, (uint8_t *)&emb_func_en_b, 1);
     }
 
@@ -5246,8 +5228,8 @@ int32_t st1vafe6ax_fifo_compress_algo_real_time_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_compress_algo_real_time_get(const stmdev_ctx_t *ctx,
                                                     uint8_t *val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret != 0)
@@ -5270,13 +5252,13 @@ int32_t st1vafe6ax_fifo_compress_algo_real_time_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret == 0)
   {
-    fifo_ctrl2.stop_on_wtm = val;
+    fifo_ctrl2.stop_on_wtm = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   }
 
@@ -5293,8 +5275,8 @@ int32_t st1vafe6ax_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl2_t fifo_ctrl2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL2, (uint8_t *)&fifo_ctrl2, 1);
   if (ret != 0)
@@ -5318,8 +5300,8 @@ int32_t st1vafe6ax_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_fifo_xl_batch_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_fifo_xl_batch_t val)
 {
-  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL3, (uint8_t *)&fifo_ctrl3, 1);
   if (ret == 0)
@@ -5342,8 +5324,8 @@ int32_t st1vafe6ax_fifo_xl_batch_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_xl_batch_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_fifo_xl_batch_t *val)
 {
-  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL3, (uint8_t *)&fifo_ctrl3, 1);
   if (ret != 0)
@@ -5419,8 +5401,8 @@ int32_t st1vafe6ax_fifo_xl_batch_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_gy_batch_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_fifo_gy_batch_t val)
 {
-  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL3, (uint8_t *)&fifo_ctrl3, 1);
   if (ret == 0)
@@ -5443,8 +5425,8 @@ int32_t st1vafe6ax_fifo_gy_batch_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_gy_batch_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_fifo_gy_batch_t *val)
 {
-  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl3_t fifo_ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL3, (uint8_t *)&fifo_ctrl3, 1);
   if (ret != 0)
@@ -5520,8 +5502,8 @@ int32_t st1vafe6ax_fifo_gy_batch_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_mode_set(const stmdev_ctx_t *ctx,
                                  st1vafe6ax_fifo_mode_t val)
 {
-  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL4, (uint8_t *)&fifo_ctrl4, 1);
   if (ret == 0)
@@ -5544,8 +5526,8 @@ int32_t st1vafe6ax_fifo_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_mode_get(const stmdev_ctx_t *ctx,
                                  st1vafe6ax_fifo_mode_t *val)
 {
-  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL4, (uint8_t *)&fifo_ctrl4, 1);
   if (ret != 0)
@@ -5601,8 +5583,8 @@ int32_t st1vafe6ax_fifo_mode_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_temp_batch_set(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_fifo_temp_batch_t val)
 {
-  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL4, (uint8_t *)&fifo_ctrl4, 1);
   if (ret == 0)
@@ -5625,8 +5607,8 @@ int32_t st1vafe6ax_fifo_temp_batch_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_temp_batch_get(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_fifo_temp_batch_t *val)
 {
-  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL4, (uint8_t *)&fifo_ctrl4, 1);
   if (ret != 0)
@@ -5670,8 +5652,8 @@ int32_t st1vafe6ax_fifo_temp_batch_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_timestamp_batch_set(const stmdev_ctx_t *ctx,
                                             st1vafe6ax_fifo_timestamp_batch_t val)
 {
-  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL4, (uint8_t *)&fifo_ctrl4, 1);
   if (ret == 0)
@@ -5694,8 +5676,8 @@ int32_t st1vafe6ax_fifo_timestamp_batch_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_timestamp_batch_get(const stmdev_ctx_t *ctx,
                                             st1vafe6ax_fifo_timestamp_batch_t *val)
 {
-  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4;
-  int32_t ret;
+  st1vafe6ax_fifo_ctrl4_t fifo_ctrl4 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_CTRL4, (uint8_t *)&fifo_ctrl4, 1);
   if (ret != 0)
@@ -5739,9 +5721,9 @@ int32_t st1vafe6ax_fifo_timestamp_batch_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_batch_counter_threshold_set(const stmdev_ctx_t *ctx,
                                                     uint16_t val)
 {
-  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1;
-  st1vafe6ax_counter_bdr_reg2_t counter_bdr_reg2;
-  int32_t ret;
+  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  st1vafe6ax_counter_bdr_reg2_t counter_bdr_reg2 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_COUNTER_BDR_REG1, (uint8_t *)&counter_bdr_reg1, 1);
 
@@ -5767,8 +5749,8 @@ int32_t st1vafe6ax_fifo_batch_counter_threshold_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_batch_counter_threshold_get(const stmdev_ctx_t *ctx,
                                                     uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_COUNTER_BDR_REG1, &buff[0], 2);
   if (ret != 0)
@@ -5776,8 +5758,7 @@ int32_t st1vafe6ax_fifo_batch_counter_threshold_get(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  *val = (uint16_t)buff[0] & 0x3U;
-  *val = (*val * 256U) + (uint16_t)buff[1];
+  *val = (uint16_t)(buff[1] | ((uint16_t)(buff[0] & 0x03U) << 8));
 
   return ret;
 }
@@ -5792,13 +5773,13 @@ int32_t st1vafe6ax_fifo_batch_counter_threshold_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_fifo_batch_ah_bio_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_COUNTER_BDR_REG1, (uint8_t *)&counter_bdr_reg1, 1);
   if (ret == 0)
   {
-    counter_bdr_reg1.ah_bio_batch_en = val;
+    counter_bdr_reg1.ah_bio_batch_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_COUNTER_BDR_REG1, (uint8_t *)&counter_bdr_reg1, 1);
   }
 
@@ -5815,8 +5796,8 @@ int32_t st1vafe6ax_fifo_batch_ah_bio_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_fifo_batch_ah_bio_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_COUNTER_BDR_REG1, (uint8_t *)&counter_bdr_reg1, 1);
   if (ret != 0)
@@ -5840,8 +5821,8 @@ int32_t st1vafe6ax_fifo_batch_ah_bio_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_fifo_batch_cnt_event_set(const stmdev_ctx_t *ctx,
                                             st1vafe6ax_fifo_batch_cnt_event_t val)
 {
-  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_COUNTER_BDR_REG1, (uint8_t *)&counter_bdr_reg1, 1);
 
@@ -5865,8 +5846,8 @@ int32_t st1vafe6ax_fifo_batch_cnt_event_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_batch_cnt_event_get(const stmdev_ctx_t *ctx,
                                             st1vafe6ax_fifo_batch_cnt_event_t *val)
 {
-  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1;
-  int32_t ret;
+  st1vafe6ax_counter_bdr_reg1_t counter_bdr_reg1 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_COUNTER_BDR_REG1, (uint8_t *)&counter_bdr_reg1, 1);
   if (ret != 0)
@@ -5902,8 +5883,8 @@ int32_t st1vafe6ax_fifo_batch_cnt_event_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_sflp_batch_set(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_fifo_sflp_raw_t val)
 {
-  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -5936,8 +5917,8 @@ int32_t st1vafe6ax_fifo_sflp_batch_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_sflp_batch_get(const stmdev_ctx_t *ctx,
                                        st1vafe6ax_fifo_sflp_raw_t *val)
 {
-  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -5968,9 +5949,9 @@ int32_t st1vafe6ax_fifo_sflp_batch_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_status_get(const stmdev_ctx_t *ctx,
                                    st1vafe6ax_fifo_status_t *val)
 {
-  uint8_t buff[2];
-  st1vafe6ax_fifo_status2_t status;
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  st1vafe6ax_fifo_status2_t status = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_STATUS1, (uint8_t *)&buff[0], 2);
   if (ret != 0)
@@ -5985,8 +5966,7 @@ int32_t st1vafe6ax_fifo_status_get(const stmdev_ctx_t *ctx,
   val->fifo_full = status.fifo_full_ia;
   val->fifo_th = status.fifo_wtm_ia;
 
-  val->fifo_level = (uint16_t)buff[1] & 0x01U;
-  val->fifo_level = (val->fifo_level * 256U) + buff[0];
+  val->fifo_level = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8)) & 0x1FU;
 
   return ret;
 }
@@ -6002,9 +5982,9 @@ int32_t st1vafe6ax_fifo_status_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fifo_out_raw_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_fifo_out_raw_t *val)
 {
-  st1vafe6ax_fifo_data_out_tag_t fifo_data_out_tag;
-  uint8_t buff[7];
-  int32_t ret;
+  st1vafe6ax_fifo_data_out_tag_t fifo_data_out_tag = {0};
+  uint8_t buff[7] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FIFO_DATA_OUT_TAG, buff, 7);
   if (ret != 0)
@@ -6029,11 +6009,11 @@ int32_t st1vafe6ax_fifo_out_raw_get(const stmdev_ctx_t *ctx,
       break;
 
     case 0x03:
-      val->tag = ST1VAFE6AX_TIMESTAMP_TAG;
+      val->tag = ST1VAFE6AX_TEMPERATURE_TAG;
       break;
 
     case 0x04:
-      val->tag = ST1VAFE6AX_TEMPERATURE_TAG;
+      val->tag = ST1VAFE6AX_TIMESTAMP_TAG;
       break;
 
     case 0x05:
@@ -6135,8 +6115,8 @@ int32_t st1vafe6ax_fifo_out_raw_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_fifo_stpcnt_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6146,7 +6126,7 @@ int32_t st1vafe6ax_fifo_stpcnt_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    emb_func_fifo_en_a.step_counter_fifo_en = val;
+    emb_func_fifo_en_a.step_counter_fifo_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_FIFO_EN_A, (uint8_t *)&emb_func_fifo_en_a, 1);
   }
 
@@ -6165,8 +6145,8 @@ int32_t st1vafe6ax_fifo_stpcnt_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_fifo_stpcnt_batch_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6195,8 +6175,8 @@ int32_t st1vafe6ax_fifo_stpcnt_batch_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_fifo_mlc_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6206,7 +6186,7 @@ int32_t st1vafe6ax_fifo_mlc_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    emb_func_fifo_en_a.mlc_fifo_en = val;
+    emb_func_fifo_en_a.mlc_fifo_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_FIFO_EN_A, (uint8_t *)&emb_func_fifo_en_a, 1);
   }
 
@@ -6225,8 +6205,8 @@ int32_t st1vafe6ax_fifo_mlc_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_fifo_mlc_batch_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_a_t emb_func_fifo_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6254,8 +6234,8 @@ int32_t st1vafe6ax_fifo_mlc_batch_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_fifo_mlc_filt_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_emb_func_fifo_en_b_t emb_func_fifo_en_b;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_b_t emb_func_fifo_en_b = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6265,7 +6245,7 @@ int32_t st1vafe6ax_fifo_mlc_filt_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    emb_func_fifo_en_b.mlc_filter_feature_fifo_en = val;
+    emb_func_fifo_en_b.mlc_filter_feature_fifo_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_FIFO_EN_B, (uint8_t *)&emb_func_fifo_en_b, 1);
   }
 
@@ -6284,8 +6264,8 @@ int32_t st1vafe6ax_fifo_mlc_filt_batch_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_fifo_mlc_filt_batch_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_emb_func_fifo_en_b_t emb_func_fifo_en_b;
-  int32_t ret;
+  st1vafe6ax_emb_func_fifo_en_b_t emb_func_fifo_en_b = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6326,10 +6306,10 @@ int32_t st1vafe6ax_fifo_mlc_filt_batch_get(const stmdev_ctx_t *ctx, uint8_t *val
 int32_t st1vafe6ax_stpcnt_mode_set(const stmdev_ctx_t *ctx,
                                    st1vafe6ax_stpcnt_mode_t val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  st1vafe6ax_emb_func_en_b_t emb_func_en_b;
-  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  st1vafe6ax_emb_func_en_b_t emb_func_en_b = {0};
+  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6375,9 +6355,9 @@ int32_t st1vafe6ax_stpcnt_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_stpcnt_mode_get(const stmdev_ctx_t *ctx,
                                    st1vafe6ax_stpcnt_mode_t *val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  st1vafe6ax_pedo_cmd_reg_t pedo_cmd_reg = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6411,8 +6391,8 @@ int32_t st1vafe6ax_stpcnt_mode_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_stpcnt_steps_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6424,8 +6404,7 @@ int32_t st1vafe6ax_stpcnt_steps_get(const stmdev_ctx_t *ctx, uint16_t *val)
 
   if (ret == 0)
   {
-    *val = buff[1];
-    *val = (*val * 256U) + buff[0];
+    *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
   }
 
   return ret;
@@ -6441,8 +6420,8 @@ int32_t st1vafe6ax_stpcnt_steps_get(const stmdev_ctx_t *ctx, uint16_t *val)
   */
 int32_t st1vafe6ax_stpcnt_rst_step_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_emb_func_src_t emb_func_src;
-  int32_t ret;
+  st1vafe6ax_emb_func_src_t emb_func_src = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6452,7 +6431,7 @@ int32_t st1vafe6ax_stpcnt_rst_step_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    emb_func_src.pedo_rst_step = val;
+    emb_func_src.pedo_rst_step = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_SRC, (uint8_t *)&emb_func_src, 1);
   }
 
@@ -6471,8 +6450,8 @@ int32_t st1vafe6ax_stpcnt_rst_step_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_stpcnt_rst_step_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_emb_func_src_t emb_func_src;
-  int32_t ret;
+  st1vafe6ax_emb_func_src_t emb_func_src = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6500,8 +6479,8 @@ int32_t st1vafe6ax_stpcnt_rst_step_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_stpcnt_debounce_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_pedo_deb_steps_conf_t pedo_deb_steps_conf;
-  int32_t ret;
+  st1vafe6ax_pedo_deb_steps_conf_t pedo_deb_steps_conf = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_PEDO_DEB_STEPS_CONF, (uint8_t *)&pedo_deb_steps_conf,
                               1);
@@ -6525,8 +6504,8 @@ int32_t st1vafe6ax_stpcnt_debounce_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_stpcnt_debounce_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_pedo_deb_steps_conf_t pedo_deb_steps_conf;
-  int32_t ret;
+  st1vafe6ax_pedo_deb_steps_conf_t pedo_deb_steps_conf = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_PEDO_DEB_STEPS_CONF, (uint8_t *)&pedo_deb_steps_conf,
                               1);
@@ -6548,8 +6527,8 @@ int32_t st1vafe6ax_stpcnt_debounce_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_stpcnt_period_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -6569,15 +6548,14 @@ int32_t st1vafe6ax_stpcnt_period_set(const stmdev_ctx_t *ctx, uint16_t val)
   */
 int32_t st1vafe6ax_stpcnt_period_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_PEDO_SC_DELTAT_L, &buff[0], 2);
 
   if (ret == 0)
   {
-    *val = buff[1];
-    *val = (*val * 256U) + buff[0];
+    *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
   }
 
   return ret;
@@ -6606,8 +6584,8 @@ int32_t st1vafe6ax_stpcnt_period_get(const stmdev_ctx_t *ctx, uint16_t *val)
   */
 int32_t st1vafe6ax_sigmot_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6616,7 +6594,7 @@ int32_t st1vafe6ax_sigmot_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   }
   if (ret == 0)
   {
-    emb_func_en_a.sign_motion_en = val;
+    emb_func_en_a.sign_motion_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_EN_A, (uint8_t *)&emb_func_en_a, 1);
   }
 
@@ -6636,8 +6614,8 @@ int32_t st1vafe6ax_sigmot_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_sigmot_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6678,8 +6656,8 @@ int32_t st1vafe6ax_sigmot_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t st1vafe6ax_tilt_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6688,7 +6666,7 @@ int32_t st1vafe6ax_tilt_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   }
   if (ret == 0)
   {
-    emb_func_en_a.tilt_en = val;
+    emb_func_en_a.tilt_en = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_EN_A, (uint8_t *)&emb_func_en_a, 1);
   }
 
@@ -6707,8 +6685,8 @@ int32_t st1vafe6ax_tilt_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_tilt_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6745,10 +6723,10 @@ int32_t st1vafe6ax_tilt_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t st1vafe6ax_sflp_game_rotation_set(const stmdev_ctx_t *ctx, uint16_t val)
+int32_t st1vafe6ax_sflp_game_rotation_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6757,7 +6735,7 @@ int32_t st1vafe6ax_sflp_game_rotation_set(const stmdev_ctx_t *ctx, uint16_t val)
   }
   if (ret == 0)
   {
-    emb_func_en_a.sflp_game_en = val;
+    emb_func_en_a.sflp_game_en = (uint8_t)(val & 0x01);
     ret += st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_EN_A,
                                 (uint8_t *)&emb_func_en_a, 1);
   }
@@ -6775,10 +6753,10 @@ int32_t st1vafe6ax_sflp_game_rotation_set(const stmdev_ctx_t *ctx, uint16_t val)
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t st1vafe6ax_sflp_game_rotation_get(const stmdev_ctx_t *ctx, uint16_t *val)
+int32_t st1vafe6ax_sflp_game_rotation_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_emb_func_en_a_t emb_func_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_a_t emb_func_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6806,8 +6784,8 @@ int32_t st1vafe6ax_sflp_game_rotation_get(const stmdev_ctx_t *ctx, uint16_t *val
 int32_t st1vafe6ax_sflp_data_rate_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_sflp_data_rate_t val)
 {
-  st1vafe6ax_sflp_odr_t sflp_odr;
-  int32_t ret;
+  st1vafe6ax_sflp_odr_t sflp_odr = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6837,8 +6815,8 @@ int32_t st1vafe6ax_sflp_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_sflp_data_rate_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_sflp_data_rate_t *val)
 {
-  st1vafe6ax_sflp_odr_t sflp_odr;
-  int32_t ret;
+  st1vafe6ax_sflp_odr_t sflp_odr = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -6902,8 +6880,8 @@ int32_t st1vafe6ax_sflp_data_rate_get(const stmdev_ctx_t *ctx,
 
 static uint16_t npy_floatbits_to_halfbits(uint32_t f)
 {
-  uint32_t f_exp, f_sig;
-  uint16_t h_sgn, h_exp, h_sig;
+  uint32_t f_exp = 0, f_sig = 0;
+  uint16_t h_sgn = 0, h_exp = 0, h_sig = 0;
 
   h_sgn = (uint16_t)((f & 0x80000000u) >> 16);
   f_exp = (f & 0x7f800000u);
@@ -6915,7 +6893,7 @@ static uint16_t npy_floatbits_to_halfbits(uint32_t f)
     {
       /* Inf or NaN */
       f_sig = (f & 0x007fffffu);
-      if (f_sig != 0)
+      if (f_sig != 0u)
       {
         /* NaN - propagate the flag in the significand... */
         uint16_t ret = (uint16_t)(0x7c00u + (f_sig >> 13));
@@ -6976,7 +6954,7 @@ static uint16_t npy_floatbits_to_halfbits(uint32_t f)
      * exponent giving a subnormal `f_exp = 0x38000000 >> 23 = 112`, which
      * offsets the new first bit. At most the shift can be 1+10 bits.
      */
-    f_sig >>= (113 - f_exp);
+    f_sig >>= (113u - f_exp);
     /* Handle rounding by adding 1 to the bit beyond half precision */
 #if NPY_HALF_ROUND_TIES_TO_EVEN
     /*
@@ -6986,7 +6964,7 @@ static uint16_t npy_floatbits_to_halfbits(uint32_t f)
      * shift can lose up to 11 bits, so the || checks them in the original.
      * In all other cases, we can just add one.
      */
-    if (((f_sig & 0x00003fffu) != 0x00001000u) || (f & 0x000007ffu))
+    if (((f_sig & 0x00003fffu) != 0x00001000u) || ((f & 0x000007ffu) != 0u))
     {
       f_sig += 0x00001000u;
     }
@@ -7032,21 +7010,19 @@ static uint16_t npy_floatbits_to_halfbits(uint32_t f)
   {
     npy_set_floatstatus_overflow();
   }
-  return h_sgn + h_sig;
+  return (uint16_t)(h_sgn + h_sig);
 #else
-  return h_sgn + h_exp + h_sig;
+  return (uint16_t)(h_sgn + h_exp + h_sig);
 #endif
 }
 
 static uint16_t npy_float_to_half(float_t f)
 {
-  union
-  {
-    float_t f;
-    uint32_t fbits;
-  } conv;
-  conv.f = f;
-  return npy_floatbits_to_halfbits(conv.fbits);
+  uint32_t bits = {0};
+
+  (void)memcpy(&bits, &f, sizeof(bits));
+
+  return npy_floatbits_to_halfbits(bits);
 }
 
 /**
@@ -7060,24 +7036,24 @@ static uint16_t npy_float_to_half(float_t f)
   *
   */
 int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
-                                       st1vafe6ax_sflp_gbias_t *val)
+                                       const st1vafe6ax_sflp_gbias_t *val)
 {
-  st1vafe6ax_sflp_data_rate_t sflp_odr;
-  st1vafe6ax_emb_func_exec_status_t emb_func_sts;
-  st1vafe6ax_data_ready_t drdy;
-  st1vafe6ax_xl_full_scale_t xl_fs;
-  st1vafe6ax_ctrl10_t ctrl10;
-  uint8_t master_config;
-  uint8_t emb_func_en_saved[2];
-  uint8_t conf_saved[2];
+  st1vafe6ax_sflp_data_rate_t sflp_odr = ST1VAFE6AX_SFLP_15Hz;
+  st1vafe6ax_emb_func_exec_status_t emb_func_sts = {0};
+  st1vafe6ax_data_ready_t drdy = {0};
+  st1vafe6ax_xl_full_scale_t xl_fs = ST1VAFE6AX_2g;
+  st1vafe6ax_ctrl10_t ctrl10 = {0};
+  uint8_t master_config = {0};
+  uint8_t emb_func_en_saved[2] = {0};
+  uint8_t conf_saved[2] = {0};
   uint8_t reg_zero[2] = {0x0, 0x0};
-  uint16_t gbias_hf[3];
+  uint16_t gbias_hf[3] = {0};
   float_t k = 0.005f;
-  int16_t xl_data[3];
-  int32_t data_tmp;
+  int16_t xl_data[3] = {0};
+  int32_t data_tmp = 0;
   uint8_t *data_ptr = (uint8_t *)&data_tmp;
-  uint8_t i, j;
-  int32_t ret;
+  uint8_t i = 0, j = 0;
+  int32_t ret = 0;
 
   ret = st1vafe6ax_sflp_data_rate_get(ctx, &sflp_odr);
   if (ret != 0)
@@ -7106,6 +7082,9 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
     case ST1VAFE6AX_SFLP_480Hz:
       k = 0.00125f;
       break;
+    default:
+      k = 0.04f;
+      break;
   }
 
   /* compute gbias as half precision float in order to be put in embedded advanced feature register */
@@ -7123,7 +7102,7 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  if ((conf_saved[0] & 0x0FU) == ST1VAFE6AX_XL_ODR_OFF)
+  if ((conf_saved[0] & 0x0FU) == (uint8_t)ST1VAFE6AX_XL_ODR_OFF)
   {
     ret += st1vafe6ax_xl_data_rate_set(ctx, ST1VAFE6AX_XL_ODR_AT_120Hz);
   }
@@ -7146,7 +7125,7 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
     {
       ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_EMB_FUNC_EXEC_STATUS,
                                  (uint8_t *)&emb_func_sts, 1);
-    } while (emb_func_sts.emb_func_endop != 1);
+    } while (emb_func_sts.emb_func_endop != 1u);
   }
   ret += st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_MAIN_MEM_BANK);
 
@@ -7172,7 +7151,7 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
   ret += st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
   {
-    emb_func_en_saved[0] |= 0x02; /* force SFLP GAME en */
+    emb_func_en_saved[0] |= 0x02u; /* force SFLP GAME en */
     ret += st1vafe6ax_write_reg(ctx, ST1VAFE6AX_EMB_FUNC_EN_A, emb_func_en_saved,
                                 2);
   }
@@ -7188,7 +7167,7 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
   do
   {
     ret += st1vafe6ax_flag_data_ready_get(ctx, &drdy);
-  } while (drdy.drdy_xl != 1);
+  } while (drdy.drdy_xl != 1u);
   ret += st1vafe6ax_acceleration_raw_get(ctx, xl_data);
   if (ret != 0)
   {
@@ -7208,18 +7187,18 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
   {
     j = 0;
     data_tmp = (int32_t)xl_data[i];
-    data_tmp <<= xl_fs; // shift based on current fs
-    ret += st1vafe6ax_write_reg(ctx, 0x02 + 3 * i, &data_ptr[j++], 1);
-    ret += st1vafe6ax_write_reg(ctx, 0x03 + 3 * i, &data_ptr[j++], 1);
-    ret += st1vafe6ax_write_reg(ctx, 0x04 + 3 * i, &data_ptr[j], 1);
+    data_tmp <<= (uint8_t)xl_fs; // shift based on current fs
+    ret += st1vafe6ax_write_reg(ctx, (uint8_t)(0x02 + 3 * i), &data_ptr[j++], 1);
+    ret += st1vafe6ax_write_reg(ctx, (uint8_t)(0x03 + 3 * i), &data_ptr[j++], 1);
+    ret += st1vafe6ax_write_reg(ctx, (uint8_t)(0x04 + 3 * i), &data_ptr[j], 1);
   }
   for (i = 0; i < 3; i++)
   {
     j = 0;
     data_tmp = 0;
-    ret += st1vafe6ax_write_reg(ctx, 0x0B + 3 * i, &data_ptr[j++], 1);
-    ret += st1vafe6ax_write_reg(ctx, 0x0C + 3 * i, &data_ptr[j++], 1);
-    ret += st1vafe6ax_write_reg(ctx, 0x0D + 3 * i, &data_ptr[j], 1);
+    ret += st1vafe6ax_write_reg(ctx, (uint8_t)(0x0B + 3 * i), &data_ptr[j++], 1);
+    ret += st1vafe6ax_write_reg(ctx, (uint8_t)(0x0C + 3 * i), &data_ptr[j++], 1);
+    ret += st1vafe6ax_write_reg(ctx, (uint8_t)(0x0D + 3 * i), &data_ptr[j], 1);
   }
   master_config = 0x00;
   ret += st1vafe6ax_write_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, &master_config,
@@ -7238,7 +7217,7 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
     {
       ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_EMB_FUNC_EXEC_STATUS,
                                  (uint8_t *)&emb_func_sts, 1);
-    } while (emb_func_sts.emb_func_endop != 1);
+    } while (emb_func_sts.emb_func_endop != 1u);
   }
   ret += st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_MAIN_MEM_BANK);
 
@@ -7274,7 +7253,7 @@ int32_t st1vafe6ax_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_sflp_configure(const stmdev_ctx_t *ctx)
 {
   uint8_t val = 0x50;
-  int32_t ret;
+  int32_t ret = 0;
 
   ret = st1vafe6ax_ln_pg_write(ctx, 0xD2, &val, 1);
 
@@ -7305,8 +7284,8 @@ int32_t st1vafe6ax_sflp_configure(const stmdev_ctx_t *ctx)
 int32_t st1vafe6ax_fsm_permission_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_fsm_permission_t val)
 {
-  st1vafe6ax_func_cfg_access_t func_cfg_access;
-  int32_t ret;
+  st1vafe6ax_func_cfg_access_t func_cfg_access = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, (uint8_t *)&func_cfg_access, 1);
   if (ret == 0)
@@ -7329,8 +7308,8 @@ int32_t st1vafe6ax_fsm_permission_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fsm_permission_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_fsm_permission_t *val)
 {
-  st1vafe6ax_func_cfg_access_t func_cfg_access;
-  int32_t ret;
+  st1vafe6ax_func_cfg_access_t func_cfg_access = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_FUNC_CFG_ACCESS, (uint8_t *)&func_cfg_access, 1);
   if (ret != 0)
@@ -7366,8 +7345,8 @@ int32_t st1vafe6ax_fsm_permission_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fsm_permission_status(const stmdev_ctx_t *ctx,
                                          st1vafe6ax_fsm_permission_status_t *val)
 {
-  st1vafe6ax_ctrl_status_t status;
-  int32_t ret;
+  st1vafe6ax_ctrl_status_t status = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL_STATUS, (uint8_t *)&status, 1);
   if (ret != 0)
@@ -7375,7 +7354,7 @@ int32_t st1vafe6ax_fsm_permission_status(const stmdev_ctx_t *ctx,
     return ret;
   }
 
-  *val = (status.fsm_wr_ctrl_status == 0) ? ST1VAFE6AX_STD_IF_CONTROL : ST1VAFE6AX_FSM_CONTROL;
+  *val = (status.fsm_wr_ctrl_status == 0u) ? ST1VAFE6AX_STD_IF_CONTROL : ST1VAFE6AX_FSM_CONTROL;
 
   return ret;
 }
@@ -7390,9 +7369,9 @@ int32_t st1vafe6ax_fsm_permission_status(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_fsm_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_fsm_mode_t val)
 {
-  st1vafe6ax_emb_func_en_b_t emb_func_en_b;
-  st1vafe6ax_fsm_enable_t fsm_enable;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_b_t emb_func_en_b = {0};
+  st1vafe6ax_fsm_enable_t fsm_enable = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -7444,8 +7423,8 @@ int32_t st1vafe6ax_fsm_mode_set(const stmdev_ctx_t *ctx, st1vafe6ax_fsm_mode_t v
   */
 int32_t st1vafe6ax_fsm_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_fsm_mode_t *val)
 {
-  st1vafe6ax_fsm_enable_t fsm_enable;
-  int32_t ret;
+  st1vafe6ax_fsm_enable_t fsm_enable = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -7482,8 +7461,8 @@ int32_t st1vafe6ax_fsm_mode_get(const stmdev_ctx_t *ctx, st1vafe6ax_fsm_mode_t *
   */
 int32_t st1vafe6ax_fsm_long_cnt_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -7509,8 +7488,8 @@ int32_t st1vafe6ax_fsm_long_cnt_set(const stmdev_ctx_t *ctx, uint16_t val)
   */
 int32_t st1vafe6ax_fsm_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -7525,8 +7504,7 @@ int32_t st1vafe6ax_fsm_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val)
     return ret;
   }
 
-  *val = buff[1];
-  *val = (*val * 256U) + buff[0];
+  *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
 
   return ret;
 }
@@ -7541,7 +7519,7 @@ int32_t st1vafe6ax_fsm_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val)
   */
 int32_t st1vafe6ax_fsm_out_get(const stmdev_ctx_t *ctx, st1vafe6ax_fsm_out_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -7565,8 +7543,8 @@ int32_t st1vafe6ax_fsm_out_get(const stmdev_ctx_t *ctx, st1vafe6ax_fsm_out_t *va
 int32_t st1vafe6ax_fsm_data_rate_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_fsm_data_rate_t val)
 {
-  st1vafe6ax_fsm_odr_t fsm_odr;
-  int32_t ret;
+  st1vafe6ax_fsm_odr_t fsm_odr = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -7596,8 +7574,8 @@ int32_t st1vafe6ax_fsm_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_fsm_data_rate_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_fsm_data_rate_t *val)
 {
-  st1vafe6ax_fsm_odr_t fsm_odr;
-  int32_t ret;
+  st1vafe6ax_fsm_odr_t fsm_odr = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -7659,8 +7637,8 @@ int32_t st1vafe6ax_fsm_data_rate_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_fsm_long_cnt_timeout_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -7679,8 +7657,8 @@ int32_t st1vafe6ax_fsm_long_cnt_timeout_set(const stmdev_ctx_t *ctx, uint16_t va
   */
 int32_t st1vafe6ax_fsm_long_cnt_timeout_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_FSM_LC_TIMEOUT_L, &buff[0], 2);
   if (ret != 0)
@@ -7688,8 +7666,7 @@ int32_t st1vafe6ax_fsm_long_cnt_timeout_get(const stmdev_ctx_t *ctx, uint16_t *v
     return ret;
   }
 
-  *val = buff[1];
-  *val = (*val * 256U) + buff[0];
+  *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
 
   return ret;
 }
@@ -7704,8 +7681,8 @@ int32_t st1vafe6ax_fsm_long_cnt_timeout_get(const stmdev_ctx_t *ctx, uint16_t *v
   */
 int32_t st1vafe6ax_fsm_number_of_programs_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_fsm_programs_t fsm_programs;
-  int32_t ret;
+  st1vafe6ax_fsm_programs_t fsm_programs = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_FSM_PROGRAMS, (uint8_t *)&fsm_programs, 1);
   if (ret == 0)
@@ -7727,8 +7704,8 @@ int32_t st1vafe6ax_fsm_number_of_programs_set(const stmdev_ctx_t *ctx, uint8_t v
   */
 int32_t st1vafe6ax_fsm_number_of_programs_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_fsm_programs_t fsm_programs;
-  int32_t ret;
+  st1vafe6ax_fsm_programs_t fsm_programs = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_FSM_PROGRAMS, (uint8_t *)&fsm_programs, 1);
   if (ret != 0)
@@ -7752,8 +7729,8 @@ int32_t st1vafe6ax_fsm_number_of_programs_get(const stmdev_ctx_t *ctx, uint8_t *
   */
 int32_t st1vafe6ax_fsm_start_address_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -7772,8 +7749,8 @@ int32_t st1vafe6ax_fsm_start_address_set(const stmdev_ctx_t *ctx, uint16_t val)
   */
 int32_t st1vafe6ax_fsm_start_address_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_FSM_START_ADD_L, &buff[0], 2);
   if (ret != 0)
@@ -7781,8 +7758,7 @@ int32_t st1vafe6ax_fsm_start_address_get(const stmdev_ctx_t *ctx, uint16_t *val)
     return ret;
   }
 
-  *val = buff[1];
-  *val = (*val * 256U) + buff[0];
+  *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
 
   return ret;
 }
@@ -7810,9 +7786,9 @@ int32_t st1vafe6ax_fsm_start_address_get(const stmdev_ctx_t *ctx, uint16_t *val)
   */
 int32_t st1vafe6ax_mlc_set(const stmdev_ctx_t *ctx, st1vafe6ax_mlc_mode_t val)
 {
-  st1vafe6ax_emb_func_en_b_t emb_en_b;
-  st1vafe6ax_emb_func_en_a_t emb_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_b_t emb_en_b = {0};
+  st1vafe6ax_emb_func_en_a_t emb_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
 
@@ -7838,6 +7814,8 @@ int32_t st1vafe6ax_mlc_set(const stmdev_ctx_t *ctx, st1vafe6ax_mlc_mode_t val)
           emb_en_b.mlc_en = 0;
           break;
         default:
+          emb_en_a.mlc_before_fsm_en = 0;
+          emb_en_b.mlc_en = 0;
           break;
       }
 
@@ -7861,9 +7839,9 @@ int32_t st1vafe6ax_mlc_set(const stmdev_ctx_t *ctx, st1vafe6ax_mlc_mode_t val)
   */
 int32_t st1vafe6ax_mlc_get(const stmdev_ctx_t *ctx, st1vafe6ax_mlc_mode_t *val)
 {
-  st1vafe6ax_emb_func_en_b_t emb_en_b;
-  st1vafe6ax_emb_func_en_a_t emb_en_a;
-  int32_t ret;
+  st1vafe6ax_emb_func_en_b_t emb_en_b = {0};
+  st1vafe6ax_emb_func_en_a_t emb_en_a = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
 
@@ -7909,8 +7887,8 @@ int32_t st1vafe6ax_mlc_get(const stmdev_ctx_t *ctx, st1vafe6ax_mlc_mode_t *val)
 int32_t st1vafe6ax_mlc_data_rate_set(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_mlc_data_rate_t val)
 {
-  st1vafe6ax_mlc_odr_t mlc_odr;
-  int32_t ret;
+  st1vafe6ax_mlc_odr_t mlc_odr = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -7940,8 +7918,8 @@ int32_t st1vafe6ax_mlc_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_mlc_data_rate_get(const stmdev_ctx_t *ctx,
                                      st1vafe6ax_mlc_data_rate_t *val)
 {
-  st1vafe6ax_mlc_odr_t mlc_odr;
-  int32_t ret;
+  st1vafe6ax_mlc_odr_t mlc_odr = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -8003,7 +7981,7 @@ int32_t st1vafe6ax_mlc_data_rate_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_mlc_out_get(const stmdev_ctx_t *ctx, st1vafe6ax_mlc_out_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = st1vafe6ax_mem_bank_set(ctx, ST1VAFE6AX_EMBED_FUNC_MEM_BANK);
   if (ret == 0)
@@ -8028,8 +8006,8 @@ int32_t st1vafe6ax_mlc_out_get(const stmdev_ctx_t *ctx, st1vafe6ax_mlc_out_t *va
   */
 int32_t st1vafe6ax_mlc_bio_sensitivity_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -8051,8 +8029,8 @@ int32_t st1vafe6ax_mlc_bio_sensitivity_set(const stmdev_ctx_t *ctx, uint16_t val
   */
 int32_t st1vafe6ax_mlc_bio_sensitivity_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_MLC_BIO_SENSITIVITY_L, &buff[0], 2);
 
@@ -8061,8 +8039,7 @@ int32_t st1vafe6ax_mlc_bio_sensitivity_get(const stmdev_ctx_t *ctx, uint16_t *va
     return ret;
   }
 
-  *val = buff[1];
-  *val = (*val * 256U) + buff[0];
+  *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
 
   return ret;
 }
@@ -8090,13 +8067,13 @@ int32_t st1vafe6ax_mlc_bio_sensitivity_get(const stmdev_ctx_t *ctx, uint16_t *va
   */
 int32_t st1vafe6ax_xl_offset_on_out_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret == 0)
   {
-    ctrl9.usr_off_on_out = val;
+    ctrl9.usr_off_on_out = val & 0x01U;
     ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   }
 
@@ -8113,8 +8090,8 @@ int32_t st1vafe6ax_xl_offset_on_out_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t st1vafe6ax_xl_offset_on_out_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   if (ret != 0)
@@ -8138,12 +8115,12 @@ int32_t st1vafe6ax_xl_offset_on_out_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t st1vafe6ax_xl_offset_mg_set(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_xl_offset_mg_t val)
 {
-  st1vafe6ax_z_ofs_usr_t z_ofs_usr;
-  st1vafe6ax_y_ofs_usr_t y_ofs_usr;
-  st1vafe6ax_x_ofs_usr_t x_ofs_usr;
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
-  float_t tmp;
+  st1vafe6ax_z_ofs_usr_t z_ofs_usr = {0};
+  st1vafe6ax_y_ofs_usr_t y_ofs_usr = {0};
+  st1vafe6ax_x_ofs_usr_t x_ofs_usr = {0};
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
+  float_t tmp = 0.0f;
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_Z_OFS_USR, (uint8_t *)&z_ofs_usr, 1);
@@ -8193,22 +8170,22 @@ int32_t st1vafe6ax_xl_offset_mg_set(const stmdev_ctx_t *ctx,
     x_ofs_usr.x_ofs_usr = 0xFFU;
   }
 
-  if (ret == 0)
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_Z_OFS_USR, (uint8_t *)&z_ofs_usr, 1);
+  if (ret != 0)
   {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_Z_OFS_USR, (uint8_t *)&z_ofs_usr, 1);
+    return ret;
   }
-  if (ret == 0)
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_Y_OFS_USR, (uint8_t *)&y_ofs_usr, 1);
+  if (ret != 0)
   {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_Y_OFS_USR, (uint8_t *)&y_ofs_usr, 1);
+    return ret;
   }
-  if (ret == 0)
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_X_OFS_USR, (uint8_t *)&x_ofs_usr, 1);
+  if (ret != 0)
   {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_X_OFS_USR, (uint8_t *)&x_ofs_usr, 1);
+    return ret;
   }
-  if (ret == 0)
-  {
-    ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
-  }
+  ret = st1vafe6ax_write_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   return ret;
 }
 
@@ -8223,11 +8200,11 @@ int32_t st1vafe6ax_xl_offset_mg_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_xl_offset_mg_get(const stmdev_ctx_t *ctx,
                                     st1vafe6ax_xl_offset_mg_t *val)
 {
-  st1vafe6ax_z_ofs_usr_t z_ofs_usr;
-  st1vafe6ax_y_ofs_usr_t y_ofs_usr;
-  st1vafe6ax_x_ofs_usr_t x_ofs_usr;
-  st1vafe6ax_ctrl9_t ctrl9;
-  int32_t ret;
+  st1vafe6ax_z_ofs_usr_t z_ofs_usr = {0};
+  st1vafe6ax_y_ofs_usr_t y_ofs_usr = {0};
+  st1vafe6ax_x_ofs_usr_t x_ofs_usr = {0};
+  st1vafe6ax_ctrl9_t ctrl9 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL9, (uint8_t *)&ctrl9, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_Z_OFS_USR, (uint8_t *)&z_ofs_usr, 1);
@@ -8281,9 +8258,9 @@ int32_t st1vafe6ax_xl_offset_mg_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_ah_bio_mode_set(const stmdev_ctx_t *ctx,
                                    st1vafe6ax_ah_bio_mode_t val)
 {
-  st1vafe6ax_ctrl10_t ctrl10;
-  st1vafe6ax_ctrl7_t ctrl7;
-  int32_t ret;
+  st1vafe6ax_ctrl10_t ctrl10 = {0};
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL7, (uint8_t *)&ctrl7, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL10, (uint8_t *)&ctrl10, 1);
@@ -8323,9 +8300,9 @@ int32_t st1vafe6ax_ah_bio_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_ah_bio_mode_get(const stmdev_ctx_t *ctx,
                                    st1vafe6ax_ah_bio_mode_t *val)
 {
-  st1vafe6ax_ctrl10_t ctrl10;
-  st1vafe6ax_ctrl7_t ctrl7;
-  int32_t ret;
+  st1vafe6ax_ctrl10_t ctrl10 = {0};
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL7, (uint8_t *)&ctrl7, 1);
   ret += st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL10, (uint8_t *)&ctrl10, 1);
@@ -8353,8 +8330,8 @@ int32_t st1vafe6ax_ah_bio_mode_get(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_ah_bio_zin_set(const stmdev_ctx_t *ctx,
                                   st1vafe6ax_ah_bio_zin_t val)
 {
-  st1vafe6ax_ctrl7_t ctrl7;
-  int32_t ret;
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL7, (uint8_t *)&ctrl7, 1);
   if (ret == 0)
@@ -8377,8 +8354,8 @@ int32_t st1vafe6ax_ah_bio_zin_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_ah_bio_zin_get(const stmdev_ctx_t *ctx,
                                   st1vafe6ax_ah_bio_zin_t *val)
 {
-  st1vafe6ax_ctrl7_t ctrl7;
-  int32_t ret;
+  st1vafe6ax_ctrl7_t ctrl7 = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_CTRL7, (uint8_t *)&ctrl7, 1);
   if (ret != 0)
@@ -8424,8 +8401,8 @@ int32_t st1vafe6ax_ah_bio_zin_get(const stmdev_ctx_t *ctx,
   */
 int32_t st1vafe6ax_fsm_bio_sensitivity_set(const stmdev_ctx_t *ctx, uint16_t val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   buff[1] = (uint8_t)(val / 256U);
   buff[0] = (uint8_t)(val - (buff[1] * 256U));
@@ -8447,8 +8424,8 @@ int32_t st1vafe6ax_fsm_bio_sensitivity_set(const stmdev_ctx_t *ctx, uint16_t val
   */
 int32_t st1vafe6ax_fsm_bio_sensitivity_get(const stmdev_ctx_t *ctx, uint16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_ln_pg_read(ctx, ST1VAFE6AX_FSM_BIO_SENSITIVITY_L, &buff[0], 2);
   if (ret != 0)
@@ -8456,8 +8433,7 @@ int32_t st1vafe6ax_fsm_bio_sensitivity_get(const stmdev_ctx_t *ctx, uint16_t *va
     return ret;
   }
 
-  *val = buff[1];
-  *val = (*val * 256U) + buff[0];
+  *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
 
   return ret;
 }
@@ -8486,8 +8462,8 @@ int32_t st1vafe6ax_fsm_bio_sensitivity_get(const stmdev_ctx_t *ctx, uint16_t *va
 int32_t st1vafe6ax_i3c_reset_mode_set(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_i3c_reset_mode_t val)
 {
-  st1vafe6ax_pin_ctrl_t pin_ctrl;
-  int32_t ret;
+  st1vafe6ax_pin_ctrl_t pin_ctrl = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_PIN_CTRL, (uint8_t *)&pin_ctrl, 1);
   if (ret == 0)
@@ -8510,8 +8486,8 @@ int32_t st1vafe6ax_i3c_reset_mode_set(const stmdev_ctx_t *ctx,
 int32_t st1vafe6ax_i3c_reset_mode_get(const stmdev_ctx_t *ctx,
                                       st1vafe6ax_i3c_reset_mode_t *val)
 {
-  st1vafe6ax_pin_ctrl_t pin_ctrl;
-  int32_t ret;
+  st1vafe6ax_pin_ctrl_t pin_ctrl = {0};
+  int32_t ret = {0};
 
   ret = st1vafe6ax_read_reg(ctx, ST1VAFE6AX_PIN_CTRL, (uint8_t *)&pin_ctrl, 1);
   if (ret != 0)

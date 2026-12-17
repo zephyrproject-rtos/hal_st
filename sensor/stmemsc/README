@@ -6,7 +6,7 @@ Origin:
    https://www.st.com/en/embedded-software/c-driver-mems.html
 
 Status:
-   version v2.13.2
+   version v3.0.1
 
 Purpose:
    ST Microelectronics standard C platform-independent drivers for MEMS
@@ -47,21 +47,124 @@ Description:
        .mdelay = (stmdev_mdelay_ptr) platform_mdelay,
    };
 
-   Driver updated since v2.13.1:
+   Driver versions in this package:
 
-     - ism6hg256x_STdC      v4.3.0
-     - lsm6dsv320x_STdC     v5.3.0
-     - lsm6dsv80x_STdC      v5.3.0
+     - a3g4250d_STdC        v2.2.2
+     - ais25ba_STdC         v2.2.2
+     - ais2dw12_STdC        v2.3.2
+     - ais2ih_STdC          v2.3.2
+     - ais328dq_STdC        v2.2.2
+     - ais3624dq_STdC       v2.2.2
+     - asm330lhb_STdC       v2.4.1
+     - asm330lhbg1_STdC     v1.4.1
+     - asm330lhh_STdC       v3.5.1
+     - asm330lhhg1_STdC     v1.1.1
+     - asm330lhhx_STdC      v2.5.0
+     - asm330lhhxg1_STdC    v3.2.0
+     - fxls8961af_STdC      v1.0.1
+     - fxls8964af_STdC      v1.0.1
+     - fxls8967af_STdC      v1.0.1
+     - fxls8971cf_STdC      v1.0.2
+     - fxls8974cf_STdC      v1.0.1
+     - fxps7115d_STdC       v1.0.0
+     - fxps7165d_STdC       v1.0.0
+     - fxps7250a_STdC       v1.0.1
+     - fxps7250d_STdC       v1.0.0
+     - fxps7400a_STdC       v1.0.1
+     - fxps7400d_STdC       v1.0.0
+     - fxps7550a_STdC       v1.0.1
+     - fxps7550d_STdC       v1.0.0
+     - h3lis100dl_STdC      v2.2.2
+     - h3lis331dl_STdC      v2.2.2
+     - hts221_STdC          v2.3.2
+     - i3g4250d_STdC        v2.2.2
+     - iis2dh_STdC          v2.2.2
+     - iis2dlpc_STdC        v2.2.2
+     - iis2dulpx_STdC       v4.1.2
+     - iis2iclx_STdC        v2.3.1
+     - iis2mdc_STdC         v2.2.2
+     - iis328dq_STdC        v2.2.2
+     - iis3dhhc_STdC        v2.2.2
+     - iis3dwb_STdC         v2.2.2
+     - iis3dwb10is_STdC     v1.0.1
+     - iis3dwbg1_STdC       v1.0.2
+     - ilps22qs_STdC        v4.0.4
+     - ilps28qsw_STdC       v3.1.1
+     - ism303dac_STdC       v2.2.2
+     - ism330bx_STdC        v3.3.2
+     - ism330dhcx_STdC      v4.1.1
+     - ism330dlc_STdC       v2.2.3
+     - ism330is_STdC        v3.2.4
+     - ism6hg256x_STdC      v4.4.0
+     - ism6hgk256x_STdC     v1.0.0
+     - l3gd20h_STdC         v2.2.2
+     - lis25ba_STdC         v2.2.2
+     - lis2de12_STdC        v2.2.2
+     - lis2dh12_STdC        v2.2.2
+     - lis2ds12_STdC        v2.2.4
+     - lis2dtw12_STdC       v2.2.2
+     - lis2du12_STdC        v3.0.2
+     - lis2dux12_STdC       v5.1.2
+     - lis2duxs12_STdC      v5.1.2
+     - lis2dw12_STdC        v2.3.2
+     - lis2hh12_STdC        v2.2.2
+     - lis2mdl_STdC         v2.3.3
+     - lis331dlh_STdC       v2.2.2
+     - lis3de_STdC          v2.2.2
+     - lis3dh_STdC          v2.2.2
+     - lis3dhh_STdC         v2.2.2
+     - lis3mdl_STdC         v2.2.2
+     - lps22ch_STdC         v2.3.0
+     - lps22df_STdC         v2.4.4
+     - lps22hb_STdC         v2.3.0
+     - lps22hh_STdC         v3.3.0
+     - lps25hb_STdC         v2.2.2
+     - lps27dewo_STdC       v1.0.0
+     - lps27hhtw_STdC       v2.2.2
+     - lps27hhw_STdC        v2.2.2
+     - lps28dfw_STdC        v3.1.1
+     - lps33k_STdC          v2.2.2
+     - lsm303agr_STdC       v2.2.2
+     - lsm303ah_STdC        v2.2.2
+     - lsm6ds3tr-c_STdC     v2.2.3
+     - lsm6dsk320x_STdC     v1.0.0
+     - lsm6dsl_STdC         v2.2.3
+     - lsm6dsm_STdC         v2.2.3
+     - lsm6dso_STdC         v3.3.0
+     - lsm6dso16is_STdC     v3.2.4
+     - lsm6dso32_STdC       v2.3.2
+     - lsm6dso32x_STdC      v2.3.2
+     - lsm6dsox_STdC        v3.4.0
+     - lsm6dsr_STdC         v4.1.0
+     - lsm6dsrx_STdC        v4.1.0
+     - lsm6dsv_STdC         v5.2.0
+     - lsm6dsv16b_STdC      v3.2.2
+     - lsm6dsv16bx_STdC     v5.2.2
+     - lsm6dsv16x_STdC      v6.2.0
+     - lsm6dsv320x_STdC     v5.4.0
+     - lsm6dsv32x_STdC      v4.2.0
+     - lsm6dsv80x_STdC      v5.4.0
+     - lsm9ds1_STdC         v2.2.2
+     - mis2du12_STdC        v1.1.0
+     - mpl3115a2s_STdC      v1.0.1
+     - mpxv5004_STdC        v1.0.2
+     - nbp8fd4s_STdC        v1.0.1
+     - nmh1000_STdC         v1.0.1
+     - st1vafe3bx_STdC      v2.4.4
+     - st1vafe6ax_STdC      v2.2.2
+     - sths34pf80_STdC      v3.2.2
+     - stts22h_STdC         v2.3.2
+     - stts751_STdC         v2.2.2
 
 Dependencies:
     None.
 
 URL:
    https://www.st.com/en/embedded-software/c-driver-mems.html
-   https://github.com/STMicroelectronics/STMems_Standard_C_drivers/tree/v2.13.2
+   https://github.com/STMicroelectronics/STMems_Standard_C_drivers/tree/v3.0.1
 
 commit:
-   d72ebacb (tag v2.13.2)
+   1f848c38e84b4144d55c66fb5411e78bdb9f96f1 (tag v3.0.1)
 
 Maintained-by:
    ST Microelectronics

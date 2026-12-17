@@ -29,6 +29,7 @@ extern "C" {
 #include <stdint.h>
 #include <stddef.h>
 #include <math.h>
+#include <string.h>
 
 /** @addtogroup ISM330BX
   * @{
@@ -108,8 +109,17 @@ typedef struct
   *
   */
 
-typedef int32_t (*stmdev_write_ptr)(void *, uint8_t, const uint8_t *, uint16_t);
-typedef int32_t (*stmdev_read_ptr)(void *, uint8_t, uint8_t *, uint16_t);
+typedef int32_t (*stmdev_write_ptr)(
+  void *handle,
+  uint8_t reg,
+  const uint8_t *buf,
+  uint16_t len);
+
+typedef int32_t (*stmdev_read_ptr)(
+  void *handle,
+  uint8_t reg,
+  uint8_t *buf,
+  uint16_t len);
 typedef void (*stmdev_mdelay_ptr)(uint32_t millisec);
 
 typedef struct
@@ -2859,8 +2869,6 @@ int32_t ism330bx_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val);
 
 int32_t ism330bx_dual_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val);
 
-int32_t ism330bx_dual_acceleration_raw_get(const stmdev_ctx_t *ctx,
-                                           int16_t *val);
 
 int32_t ism330bx_ah_qvar_raw_get(const stmdev_ctx_t *ctx, int16_t *val);
 
@@ -3477,8 +3485,8 @@ int32_t ism330bx_sigmot_mode_get(const stmdev_ctx_t *ctx, uint8_t *val);
 int32_t ism330bx_tilt_mode_set(const stmdev_ctx_t *ctx, uint8_t val);
 int32_t ism330bx_tilt_mode_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
-int32_t ism330bx_sflp_game_rotation_set(const stmdev_ctx_t *ctx, uint16_t val);
-int32_t ism330bx_sflp_game_rotation_get(const stmdev_ctx_t *ctx, uint16_t *val);
+int32_t ism330bx_sflp_game_rotation_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t ism330bx_sflp_game_rotation_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef struct
 {
@@ -3487,7 +3495,7 @@ typedef struct
   float_t gbias_z; /* dps */
 } ism330bx_sflp_gbias_t;
 int32_t ism330bx_sflp_game_gbias_set(const stmdev_ctx_t *ctx,
-                                     ism330bx_sflp_gbias_t *val);
+                                     const ism330bx_sflp_gbias_t *val);
 
 int32_t ism330bx_sflp_configure(const stmdev_ctx_t *ctx);
 

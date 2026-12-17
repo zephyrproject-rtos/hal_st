@@ -17,6 +17,19 @@ set(stmems_pids
   asm330lhhg1
   asm330lhhx
   asm330lhhxg1
+  fxls8961af
+  fxls8964af
+  fxls8967af
+  fxls8971cf
+  fxls8974cf
+  fxps7115d
+  fxps7165d
+  fxps7250a
+  fxps7250d
+  fxps7400a
+  fxps7400d
+  fxps7550a
+  fxps7550d
   h3lis100dl
   h3lis331dl
   hts221
@@ -29,6 +42,7 @@ set(stmems_pids
   iis328dq
   iis3dhhc
   iis3dwb
+  iis3dwb10is
   iis3dwbg1
   ilps22qs
   ilps28qsw
@@ -38,6 +52,7 @@ set(stmems_pids
   ism330dlc
   ism330is
   ism6hg256x
+  ism6hgk256x
   l3gd20h
   lis25ba
   lis2de12
@@ -60,6 +75,7 @@ set(stmems_pids
   lps22hb
   lps22hh
   lps25hb
+  lps27dewo
   lps27hhtw
   lps27hhw
   lps28dfw
@@ -67,6 +83,7 @@ set(stmems_pids
   lsm303agr
   lsm303ah
   lsm6ds3tr-c
+  lsm6dsk320x
   lsm6dsl
   lsm6dsm
   lsm6dso
@@ -76,15 +93,19 @@ set(stmems_pids
   lsm6dsox
   lsm6dsr
   lsm6dsrx
+  lsm6dsv
   lsm6dsv16b
   lsm6dsv16bx
   lsm6dsv16x
   lsm6dsv320x
   lsm6dsv32x
   lsm6dsv80x
-  lsm6dsv
   lsm9ds1
   mis2du12
+  mpl3115a2s
+  mpxv5004
+  nbp8fd4s
+  nmh1000
   st1vafe3bx
   st1vafe6ax
   sths34pf80

@@ -108,8 +108,18 @@ typedef struct
   *
   */
 
-typedef int32_t (*stmdev_write_ptr)(void *, uint8_t, const uint8_t *, uint16_t);
-typedef int32_t (*stmdev_read_ptr)(void *, uint8_t, uint8_t *, uint16_t);
+typedef int32_t (*stmdev_write_ptr)(
+    void *handle,
+    uint8_t reg,
+    const uint8_t *buf,
+    uint16_t len);
+
+typedef int32_t (*stmdev_read_ptr)(
+    void *handle,
+    uint8_t reg,
+    uint8_t *buf,
+    uint16_t len);
+
 typedef void (*stmdev_mdelay_ptr)(uint32_t millisec);
 
 typedef struct
@@ -331,11 +341,11 @@ typedef struct
 {
   struct
   {
-    uint8_t en       : 1; /* TDM interface 1=on / 0=off) */
-    uint8_t clk_pol  : 1; /* data valid on 0=rise/1=falling edge of BCLK */
-    uint8_t clk_edge : 1; /* data on 0=first / 1=second valid edge of BCLK */
-    uint8_t mapping  : 1; /* xl data in 0=slot0-1-2 / 1=slot4-5-6 */
-    uint16_t cmax    : 1; /* BCLK in a WCLK (unused if odr=_XL_HW_SEL) */
+    uint8_t en       : 1;  /* TDM interface 1=on / 0=off) */
+    uint8_t clk_pol  : 1;  /* data valid on 0=rise/1=falling edge of BCLK */
+    uint8_t clk_edge : 1;  /* data on 0=first / 1=second valid edge of BCLK */
+    uint8_t mapping  : 1;  /* xl data in 0=slot0-1-2 / 1=slot4-5-6 */
+    uint16_t cmax    : 12; /* BCLK in a WCLK (unused if odr=_XL_HW_SEL) */
   } tdm;
 } lis25ba_bus_mode_t;
 int32_t lis25ba_bus_mode_set(const stmdev_ctx_t *ctx,
