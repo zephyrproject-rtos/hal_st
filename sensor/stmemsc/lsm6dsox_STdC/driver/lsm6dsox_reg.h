@@ -29,6 +29,7 @@ extern "C" {
 #include <stdint.h>
 #include <stddef.h>
 #include <math.h>
+#include <string.h>
 
 /** @addtogroup LSM6DSOX
   * @{
@@ -49,7 +50,7 @@ extern "C" {
 /** if _BYTE_ORDER is not defined, choose the endianness of your architecture
   * by uncommenting the define which fits your platform endianness
   */
-//#define DRV_BYTE_ORDER    DRV_BIG_ENDIAN
+/* #define DRV_BYTE_ORDER    DRV_BIG_ENDIAN */
 #define DRV_BYTE_ORDER    DRV_LITTLE_ENDIAN
 
 #else /* defined __BYTE_ORDER__ */
@@ -108,8 +109,18 @@ typedef struct
   *
   */
 
-typedef int32_t (*stmdev_write_ptr)(void *, uint8_t, const uint8_t *, uint16_t);
-typedef int32_t (*stmdev_read_ptr)(void *, uint8_t, uint8_t *, uint16_t);
+typedef int32_t (*stmdev_write_ptr)(
+  void *handle,
+  uint8_t reg,
+  const uint8_t *buf,
+  uint16_t len);
+
+typedef int32_t (*stmdev_read_ptr)(
+  void *handle,
+  uint8_t reg,
+  uint8_t *buf,
+  uint16_t len);
+
 typedef void (*stmdev_mdelay_ptr)(uint32_t millisec);
 
 typedef struct
@@ -125,6 +136,10 @@ typedef struct
   /** private data **/
   void *priv_data;
 } stmdev_ctx_t;
+
+#ifndef __weak
+#define __weak __attribute__((weak))
+#endif /* __weak */
 
 /**
   * @}
@@ -320,7 +335,7 @@ typedef struct
   uint8_t cnt_bdr_th               : 8;
 } lsm6dsox_counter_bdr_reg2_t;
 
-#define LSM6DSOX_INT1_CTRL                    0x0D
+#define LSM6DSOX_INT1_CTRL                    0x0DU
 typedef struct
 {
 #if DRV_BYTE_ORDER == DRV_LITTLE_ENDIAN
@@ -593,9 +608,11 @@ typedef struct
   uint8_t wu_ia                    : 1;
   uint8_t sleep_state              : 1;
   uint8_t ff_ia                    : 1;
-  uint8_t sleep_change_ia          : 2;
+  uint8_t sleep_change_ia          : 1;
+  uint8_t not_used_01              : 1;
 #elif DRV_BYTE_ORDER == DRV_BIG_ENDIAN
-  uint8_t sleep_change_ia          : 2;
+  uint8_t not_used_01              : 1;
+  uint8_t sleep_change_ia          : 1;
   uint8_t ff_ia                    : 1;
   uint8_t sleep_state              : 1;
   uint8_t wu_ia                    : 1;
@@ -829,6 +846,7 @@ typedef struct
 #define LSM6DSOX_TIMESTAMP1                   0x41U
 #define LSM6DSOX_TIMESTAMP2                   0x42U
 #define LSM6DSOX_TIMESTAMP3                   0x43U
+
 #define LSM6DSOX_UI_STATUS_REG_OIS            0x49U
 typedef struct
 {
@@ -1026,13 +1044,13 @@ typedef struct
 #endif /* DRV_BYTE_ORDER */
 } lsm6dsox_md2_cfg_t;
 
-#define LSM6DSOX_S4S_ST_CMD_CODE              0x60U
+#define LSM6DSOX_S4S_ST_CMD_CODE             0x60U
 typedef struct
 {
   uint8_t s4s_st_cmd_code          : 8;
 } lsm6dsox_s4s_st_cmd_code_t;
 
-#define LSM6DSOX_S4S_DT_REG                   0x61U
+#define LSM6DSOX_S4S_DT_REG                  0x61U
 typedef struct
 {
   uint8_t dt                       : 8;
@@ -1060,7 +1078,7 @@ typedef struct
   uint8_t freq_fine                : 8;
 } lsm6dsox_internal_freq_fine_t;
 
-#define LSM6DSOX_UI_INT_OIS                   0x6F
+#define LSM6DSOX_UI_INT_OIS                   0x6FU
 typedef struct
 {
 #if DRV_BYTE_ORDER == DRV_LITTLE_ENDIAN
@@ -1151,15 +1169,15 @@ typedef struct
 #endif /* DRV_BYTE_ORDER */
 } lsm6dsox_fifo_data_out_tag_t;
 
-#define LSM6DSOX_FIFO_DATA_OUT_X_L            0x79
-#define LSM6DSOX_FIFO_DATA_OUT_X_H            0x7A
-#define LSM6DSOX_FIFO_DATA_OUT_Y_L            0x7B
-#define LSM6DSOX_FIFO_DATA_OUT_Y_H            0x7C
-#define LSM6DSOX_FIFO_DATA_OUT_Z_L            0x7D
-#define LSM6DSOX_FIFO_DATA_OUT_Z_H            0x7E
+#define LSM6DSOX_FIFO_DATA_OUT_X_L            0x79U
+#define LSM6DSOX_FIFO_DATA_OUT_X_H            0x7AU
+#define LSM6DSOX_FIFO_DATA_OUT_Y_L            0x7BU
+#define LSM6DSOX_FIFO_DATA_OUT_Y_H            0x7CU
+#define LSM6DSOX_FIFO_DATA_OUT_Z_L            0x7DU
+#define LSM6DSOX_FIFO_DATA_OUT_Z_H            0x7EU
 
-#define LSM6DSOX_SPI2_WHO_AM_I                0x0F
-#define LSM6DSOX_SPI2_STATUS_REG_OIS          0x1E
+#define LSM6DSOX_SPI2_WHO_AM_I                0x0FU
+#define LSM6DSOX_SPI2_STATUS_REG_OIS          0x1EU
 typedef struct
 {
 #if DRV_BYTE_ORDER == DRV_LITTLE_ENDIAN
@@ -1175,21 +1193,21 @@ typedef struct
 #endif /* DRV_BYTE_ORDER */
 } lsm6dsox_spi2_status_reg_ois_t;
 
-#define LSM6DSOX_SPI2_OUT_TEMP_L              0x20
-#define LSM6DSOX_SPI2_OUT_TEMP_H              0x21
-#define LSM6DSOX_SPI2_OUTX_L_G_OIS            0x22
-#define LSM6DSOX_SPI2_OUTX_H_G_OIS            0x23
-#define LSM6DSOX_SPI2_OUTY_L_G_OIS            0x24
-#define LSM6DSOX_SPI2_OUTY_H_G_OIS            0x25
-#define LSM6DSOX_SPI2_OUTZ_L_G_OIS            0x26
-#define LSM6DSOX_SPI2_OUTZ_H_G_OIS            0x27
-#define LSM6DSOX_SPI2_OUTX_L_A_OIS            0x28
-#define LSM6DSOX_SPI2_OUTX_H_A_OIS            0x29
-#define LSM6DSOX_SPI2_OUTY_L_A_OIS            0x2A
-#define LSM6DSOX_SPI2_OUTY_H_A_OIS            0x2B
-#define LSM6DSOX_SPI2_OUTZ_L_A_OIS            0x2C
-#define LSM6DSOX_SPI2_OUTZ_H_A_OIS            0x2D
-#define LSM6DSOX_SPI2_INT_OIS                 0x6F
+#define LSM6DSOX_SPI2_OUT_TEMP_L              0x20U
+#define LSM6DSOX_SPI2_OUT_TEMP_H              0x21U
+#define LSM6DSOX_SPI2_OUTX_L_G_OIS            0x22U
+#define LSM6DSOX_SPI2_OUTX_H_G_OIS            0x23U
+#define LSM6DSOX_SPI2_OUTY_L_G_OIS            0x24U
+#define LSM6DSOX_SPI2_OUTY_H_G_OIS            0x25U
+#define LSM6DSOX_SPI2_OUTZ_L_G_OIS            0x26U
+#define LSM6DSOX_SPI2_OUTZ_H_G_OIS            0x27U
+#define LSM6DSOX_SPI2_OUTX_L_A_OIS            0x28U
+#define LSM6DSOX_SPI2_OUTX_H_A_OIS            0x29U
+#define LSM6DSOX_SPI2_OUTY_L_A_OIS            0x2AU
+#define LSM6DSOX_SPI2_OUTY_H_A_OIS            0x2BU
+#define LSM6DSOX_SPI2_OUTZ_L_A_OIS            0x2CU
+#define LSM6DSOX_SPI2_OUTZ_H_A_OIS            0x2DU
+#define LSM6DSOX_SPI2_INT_OIS                 0x6FU
 typedef struct
 {
 #if DRV_BYTE_ORDER == DRV_LITTLE_ENDIAN
@@ -1369,6 +1387,15 @@ typedef struct
 typedef struct
 {
 #if DRV_BYTE_ORDER == DRV_LITTLE_ENDIAN
+  uint8_t int1_fsm9                : 1;
+  uint8_t int1_fsm10               : 1;
+  uint8_t int1_fsm11               : 1;
+  uint8_t int1_fsm12               : 1;
+  uint8_t int1_fsm13               : 1;
+  uint8_t int1_fsm14               : 1;
+  uint8_t int1_fsm15               : 1;
+  uint8_t int1_fsm16               : 1;
+#elif DRV_BYTE_ORDER == DRV_BIG_ENDIAN
   uint8_t int1_fsm16               : 1;
   uint8_t int1_fsm15               : 1;
   uint8_t int1_fsm14               : 1;
@@ -1377,7 +1404,6 @@ typedef struct
   uint8_t int1_fsm11               : 1;
   uint8_t int1_fsm10               : 1;
   uint8_t int1_fsm9                : 1;
-#elif DRV_BYTE_ORDER == DRV_BIG_ENDIAN
 #endif /* DRV_BYTE_ORDER */
 } lsm6dsox_fsm_int1_b_t;
 
@@ -2825,7 +2851,7 @@ typedef struct
 typedef struct
 {
   uint8_t slave0_dataw             : 8;
-} lsm6dsox_datawrite_slv0_t;
+} lsm6dsox_datawrite_tgt0_t;
 
 #define LSM6DSOX_STATUS_MASTER                0x22U
 typedef struct
@@ -2851,160 +2877,6 @@ typedef struct
 
 #define LSM6DSOX_START_FSM_ADD                0x0400U
 
-/**
-  * @defgroup LSM6DSOX_Register_Union
-  * @brief    This union group all the registers having a bit-field
-  *           description.
-  *           This union is useful but it's not needed by the driver.
-  *
-  *           REMOVING this union you are compliant with:
-  *           MISRA-C 2012 [Rule 19.2] -> " Union are not allowed "
-  *
-  * @{
-  *
-  */
-typedef union
-{
-  lsm6dsox_func_cfg_access_t               func_cfg_access;
-  lsm6dsox_pin_ctrl_t                      pin_ctrl;
-  lsm6dsox_s4s_tph_l_t                     s4s_tph_l;
-  lsm6dsox_s4s_tph_h_t                     s4s_tph_h;
-  lsm6dsox_s4s_rr_t                        s4s_rr;
-  lsm6dsox_fifo_ctrl1_t                    fifo_ctrl1;
-  lsm6dsox_fifo_ctrl2_t                    fifo_ctrl2;
-  lsm6dsox_fifo_ctrl3_t                    fifo_ctrl3;
-  lsm6dsox_fifo_ctrl4_t                    fifo_ctrl4;
-  lsm6dsox_counter_bdr_reg1_t              counter_bdr_reg1;
-  lsm6dsox_counter_bdr_reg2_t              counter_bdr_reg2;
-  lsm6dsox_int1_ctrl_t                     int1_ctrl;
-  lsm6dsox_int2_ctrl_t                     int2_ctrl;
-  lsm6dsox_ctrl1_xl_t                      ctrl1_xl;
-  lsm6dsox_ctrl2_g_t                       ctrl2_g;
-  lsm6dsox_ctrl3_c_t                       ctrl3_c;
-  lsm6dsox_ctrl4_c_t                       ctrl4_c;
-  lsm6dsox_ctrl5_c_t                       ctrl5_c;
-  lsm6dsox_ctrl6_c_t                       ctrl6_c;
-  lsm6dsox_ctrl7_g_t                       ctrl7_g;
-  lsm6dsox_ctrl8_xl_t                      ctrl8_xl;
-  lsm6dsox_ctrl9_xl_t                      ctrl9_xl;
-  lsm6dsox_ctrl10_c_t                      ctrl10_c;
-  lsm6dsox_all_int_src_t                   all_int_src;
-  lsm6dsox_wake_up_src_t                   wake_up_src;
-  lsm6dsox_tap_src_t                       tap_src;
-  lsm6dsox_d6d_src_t                       d6d_src;
-  lsm6dsox_status_reg_t                    status_reg;
-  lsm6dsox_fifo_status1_t                  fifo_status1;
-  lsm6dsox_fifo_status2_t                  fifo_status2;
-  lsm6dsox_ui_status_reg_ois_t             ui_status_reg_ois;
-  lsm6dsox_tap_cfg0_t                      tap_cfg0;
-  lsm6dsox_tap_cfg1_t                      tap_cfg1;
-  lsm6dsox_tap_cfg2_t                      tap_cfg2;
-  lsm6dsox_tap_ths_6d_t                    tap_ths_6d;
-  lsm6dsox_int_dur2_t                      int_dur2;
-  lsm6dsox_wake_up_ths_t                   wake_up_ths;
-  lsm6dsox_wake_up_dur_t                   wake_up_dur;
-  lsm6dsox_free_fall_t                     free_fall;
-  lsm6dsox_md1_cfg_t                       md1_cfg;
-  lsm6dsox_md2_cfg_t                       md2_cfg;
-  lsm6dsox_s4s_st_cmd_code_t               s4s_st_cmd_code;
-  lsm6dsox_s4s_dt_reg_t                    s4s_dt_reg;
-  lsm6dsox_i3c_bus_avb_t                   i3c_bus_avb;
-  lsm6dsox_internal_freq_fine_t            internal_freq_fine;
-  lsm6dsox_ui_int_ois_t                    ui_int_ois;
-  lsm6dsox_ui_ctrl1_ois_t                  ui_ctrl1_ois;
-  lsm6dsox_ui_ctrl2_ois_t                  ui_ctrl2_ois;
-  lsm6dsox_ui_ctrl3_ois_t                  ui_ctrl3_ois;
-  lsm6dsox_fifo_data_out_tag_t             fifo_data_out_tag;
-  lsm6dsox_spi2_status_reg_ois_t           spi2_status_reg_ois;
-  lsm6dsox_spi2_int_ois_t                  spi2_int_ois;
-  lsm6dsox_spi2_ctrl1_ois_t                spi2_ctrl1_ois;
-  lsm6dsox_spi2_ctrl2_ois_t                spi2_ctrl2_ois;
-  lsm6dsox_spi2_ctrl3_ois_t                spi2_ctrl3_ois;
-  lsm6dsox_page_sel_t                      page_sel;
-  lsm6dsox_emb_func_en_a_t                 emb_func_en_a;
-  lsm6dsox_emb_func_en_b_t                 emb_func_en_b;
-  lsm6dsox_page_address_t                  page_address;
-  lsm6dsox_page_value_t                    page_value;
-  lsm6dsox_emb_func_int1_t                 emb_func_int1;
-  lsm6dsox_fsm_int1_a_t                    fsm_int1_a;
-  lsm6dsox_fsm_int1_b_t                    fsm_int1_b;
-  lsm6dsox_emb_func_int2_t                 emb_func_int2;
-  lsm6dsox_fsm_int2_a_t                    fsm_int2_a;
-  lsm6dsox_fsm_int2_b_t                    fsm_int2_b;
-  lsm6dsox_emb_func_status_t               emb_func_status;
-  lsm6dsox_fsm_status_a_t                  fsm_status_a;
-  lsm6dsox_fsm_status_b_t                  fsm_status_b;
-  lsm6dsox_page_rw_t                       page_rw;
-  lsm6dsox_emb_func_fifo_cfg_t             emb_func_fifo_cfg;
-  lsm6dsox_fsm_enable_a_t                  fsm_enable_a;
-  lsm6dsox_fsm_enable_b_t                  fsm_enable_b;
-  lsm6dsox_fsm_long_counter_clear_t        fsm_long_counter_clear;
-  lsm6dsox_fsm_outs1_t                     fsm_outs1;
-  lsm6dsox_fsm_outs2_t                     fsm_outs2;
-  lsm6dsox_fsm_outs3_t                     fsm_outs3;
-  lsm6dsox_fsm_outs4_t                     fsm_outs4;
-  lsm6dsox_fsm_outs5_t                     fsm_outs5;
-  lsm6dsox_fsm_outs6_t                     fsm_outs6;
-  lsm6dsox_fsm_outs7_t                     fsm_outs7;
-  lsm6dsox_fsm_outs8_t                     fsm_outs8;
-  lsm6dsox_fsm_outs9_t                     fsm_outs9;
-  lsm6dsox_fsm_outs10_t                    fsm_outs10;
-  lsm6dsox_fsm_outs11_t                    fsm_outs11;
-  lsm6dsox_fsm_outs12_t                    fsm_outs12;
-  lsm6dsox_fsm_outs13_t                    fsm_outs13;
-  lsm6dsox_fsm_outs14_t                    fsm_outs14;
-  lsm6dsox_fsm_outs15_t                    fsm_outs15;
-  lsm6dsox_fsm_outs16_t                    fsm_outs16;
-  lsm6dsox_emb_func_odr_cfg_b_t            emb_func_odr_cfg_b;
-  lsm6dsox_emb_func_odr_cfg_c_t            emb_func_odr_cfg_c;
-  lsm6dsox_emb_func_src_t                  emb_func_src;
-  lsm6dsox_emb_func_init_a_t               emb_func_init_a;
-  lsm6dsox_emb_func_init_b_t               emb_func_init_b;
-  lsm6dsox_mag_cfg_a_t                     mag_cfg_a;
-  lsm6dsox_mag_cfg_b_t                     mag_cfg_b;
-  lsm6dsox_pedo_cmd_reg_t                  pedo_cmd_reg;
-  lsm6dsox_sensor_hub_1_t                  sensor_hub_1;
-  lsm6dsox_sensor_hub_2_t                  sensor_hub_2;
-  lsm6dsox_sensor_hub_3_t                  sensor_hub_3;
-  lsm6dsox_sensor_hub_4_t                  sensor_hub_4;
-  lsm6dsox_sensor_hub_5_t                  sensor_hub_5;
-  lsm6dsox_sensor_hub_6_t                  sensor_hub_6;
-  lsm6dsox_sensor_hub_7_t                  sensor_hub_7;
-  lsm6dsox_sensor_hub_8_t                  sensor_hub_8;
-  lsm6dsox_sensor_hub_9_t                  sensor_hub_9;
-  lsm6dsox_sensor_hub_10_t                 sensor_hub_10;
-  lsm6dsox_sensor_hub_11_t                 sensor_hub_11;
-  lsm6dsox_sensor_hub_12_t                 sensor_hub_12;
-  lsm6dsox_sensor_hub_13_t                 sensor_hub_13;
-  lsm6dsox_sensor_hub_14_t                 sensor_hub_14;
-  lsm6dsox_sensor_hub_15_t                 sensor_hub_15;
-  lsm6dsox_sensor_hub_16_t                 sensor_hub_16;
-  lsm6dsox_sensor_hub_17_t                 sensor_hub_17;
-  lsm6dsox_sensor_hub_18_t                 sensor_hub_18;
-  lsm6dsox_master_config_t                 master_config;
-  lsm6dsox_slv0_add_t                      slv0_add;
-  lsm6dsox_slv0_subadd_t                   slv0_subadd;
-  lsm6dsox_slv0_config_t                   slv0_config;
-  lsm6dsox_slv1_add_t                      slv1_add;
-  lsm6dsox_slv1_subadd_t                   slv1_subadd;
-  lsm6dsox_slv1_config_t                   slv1_config;
-  lsm6dsox_slv2_add_t                      slv2_add;
-  lsm6dsox_slv2_subadd_t                   slv2_subadd;
-  lsm6dsox_slv2_config_t                   slv2_config;
-  lsm6dsox_slv3_add_t                      slv3_add;
-  lsm6dsox_slv3_subadd_t                   slv3_subadd;
-  lsm6dsox_slv3_config_t                   slv3_config;
-  lsm6dsox_datawrite_slv0_t                datawrite_slv0;
-  lsm6dsox_status_master_t                 status_master;
-  bitwise_t                                bitwise;
-  uint8_t                                  byte;
-} lsm6dsox_reg_t;
-
-/**
-  * @}
-  *
-  */
-
 #ifndef __weak
 #define __weak __attribute__((weak))
 #endif /* __weak */
@@ -3022,7 +2894,7 @@ int32_t lsm6dsox_read_reg(const stmdev_ctx_t *ctx, uint8_t reg,
                           uint8_t *data,
                           uint16_t len);
 int32_t lsm6dsox_write_reg(const stmdev_ctx_t *ctx, uint8_t reg,
-                           uint8_t *data,
+                           const uint8_t *data,
                            uint16_t len);
 
 float_t lsm6dsox_from_fs2_to_mg(int16_t lsb);
@@ -3043,7 +2915,7 @@ float_t lsm6dsox_from_lsb_to_nsec(int16_t lsb);
 typedef enum
 {
   LSM6DSOX_2g   = 0,
-  LSM6DSOX_16g  = 1, /* if XL_FS_MODE = ‘1’ -> LSM6DSOX_2g */
+  LSM6DSOX_16g  = 1, /* if XL_FS_MODE = '1' -> LSM6DSOX_2g */
   LSM6DSOX_4g   = 2,
   LSM6DSOX_8g   = 3,
 } lsm6dsox_fs_xl_t;
@@ -3104,10 +2976,8 @@ int32_t lsm6dsox_gy_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_gy_data_rate_get(const stmdev_ctx_t *ctx,
                                   lsm6dsox_odr_g_t *val);
 
-int32_t lsm6dsox_block_data_update_set(const stmdev_ctx_t *ctx,
-                                       uint8_t val);
-int32_t lsm6dsox_block_data_update_get(const stmdev_ctx_t *ctx,
-                                       uint8_t *val);
+int32_t lsm6dsox_block_data_update_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t lsm6dsox_block_data_update_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -3152,20 +3022,14 @@ int32_t lsm6dsox_gy_flag_data_ready_get(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_temp_flag_data_ready_get(const stmdev_ctx_t *ctx,
                                           uint8_t *val);
 
-int32_t lsm6dsox_xl_usr_offset_x_set(const stmdev_ctx_t *ctx,
-                                     uint8_t *buff);
-int32_t lsm6dsox_xl_usr_offset_x_get(const stmdev_ctx_t *ctx,
-                                     uint8_t *buff);
+int32_t lsm6dsox_xl_usr_offset_x_set(const stmdev_ctx_t *ctx, const uint8_t *buff);
+int32_t lsm6dsox_xl_usr_offset_x_get(const stmdev_ctx_t *ctx, uint8_t *buff);
 
-int32_t lsm6dsox_xl_usr_offset_y_set(const stmdev_ctx_t *ctx,
-                                     uint8_t *buff);
-int32_t lsm6dsox_xl_usr_offset_y_get(const stmdev_ctx_t *ctx,
-                                     uint8_t *buff);
+int32_t lsm6dsox_xl_usr_offset_y_set(const stmdev_ctx_t *ctx, const uint8_t *buff);
+int32_t lsm6dsox_xl_usr_offset_y_get(const stmdev_ctx_t *ctx, uint8_t *buff);
 
-int32_t lsm6dsox_xl_usr_offset_z_set(const stmdev_ctx_t *ctx,
-                                     uint8_t *buff);
-int32_t lsm6dsox_xl_usr_offset_z_get(const stmdev_ctx_t *ctx,
-                                     uint8_t *buff);
+int32_t lsm6dsox_xl_usr_offset_z_set(const stmdev_ctx_t *ctx, const uint8_t *buff);
+int32_t lsm6dsox_xl_usr_offset_z_get(const stmdev_ctx_t *ctx, uint8_t *buff);
 
 int32_t lsm6dsox_xl_usr_offset_set(const stmdev_ctx_t *ctx, uint8_t val);
 int32_t lsm6dsox_xl_usr_offset_get(const stmdev_ctx_t *ctx, uint8_t *val);
@@ -3199,7 +3063,7 @@ int32_t lsm6dsox_rounding_on_status_set(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_rounding_on_status_get(const stmdev_ctx_t *ctx,
                                         lsm6dsox_rounding_status_t *val);
 
-int32_t lsm6dsox_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *val);
+int32_t lsm6dsox_temperature_raw_get(const stmdev_ctx_t *ctx,  int16_t *val);
 
 int32_t lsm6dsox_angular_rate_raw_get(const stmdev_ctx_t *ctx,
                                       int16_t *val);
@@ -3224,8 +3088,7 @@ int32_t lsm6dsox_aux_ois_angular_rate_raw_get(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_aux_ois_acceleration_raw_get(const stmdev_ctx_t *ctx,
                                               int16_t *val);
 
-int32_t lsm6dsox_number_of_steps_get(const stmdev_ctx_t *ctx,
-                                     uint16_t *val);
+int32_t lsm6dsox_number_of_steps_get(const stmdev_ctx_t *ctx, uint16_t *val);
 
 int32_t lsm6dsox_steps_reset(const stmdev_ctx_t *ctx);
 
@@ -3246,14 +3109,14 @@ int32_t lsm6dsox_mem_bank_get(const stmdev_ctx_t *ctx,
                               lsm6dsox_reg_access_t *val);
 
 int32_t lsm6dsox_ln_pg_write_byte(const stmdev_ctx_t *ctx, uint16_t address,
-                                  uint8_t *val);
+                                  const uint8_t *val);
 int32_t lsm6dsox_ln_pg_read_byte(const stmdev_ctx_t *ctx, uint16_t address,
                                  uint8_t *val);
 
 int32_t lsm6dsox_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address,
-                             uint8_t *buf, uint8_t len);
-int32_t lsm6dsox_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address,
-                            uint8_t *val);
+                             const uint8_t *buf, uint8_t len);
+int32_t lsm6dsox_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address, uint8_t *buf,
+                            uint8_t len);
 
 typedef enum
 {
@@ -3315,10 +3178,10 @@ typedef enum
   LSM6DSOX_VERY_LIGHT   = 1,
   LSM6DSOX_LIGHT        = 2,
   LSM6DSOX_MEDIUM       = 3,
-  LSM6DSOX_STRONG       = 4,
-  LSM6DSOX_VERY_STRONG  = 5,
-  LSM6DSOX_AGGRESSIVE   = 6,
-  LSM6DSOX_XTREME       = 7,
+  LSM6DSOX_STRONG       = 4, /* not available for data rate > 1k670Hz */
+  LSM6DSOX_VERY_STRONG  = 5, /* not available for data rate > 1k670Hz */
+  LSM6DSOX_AGGRESSIVE   = 6, /* not available for data rate > 1k670Hz */
+  LSM6DSOX_XTREME       = 7, /* not available for data rate > 1k670Hz */
 } lsm6dsox_ftype_t;
 int32_t lsm6dsox_gy_lp1_bandwidth_set(const stmdev_ctx_t *ctx,
                                       lsm6dsox_ftype_t val);
@@ -3360,8 +3223,7 @@ int32_t lsm6dsox_xl_hp_path_on_out_get(const stmdev_ctx_t *ctx,
                                        lsm6dsox_hp_slope_xl_en_t *val);
 
 int32_t lsm6dsox_xl_fast_settling_set(const stmdev_ctx_t *ctx, uint8_t val);
-int32_t lsm6dsox_xl_fast_settling_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
+int32_t lsm6dsox_xl_fast_settling_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -3417,7 +3279,6 @@ int32_t lsm6dsox_aux_pw_on_ctrl_set(const stmdev_ctx_t *ctx,
                                     lsm6dsox_ois_on_t val);
 int32_t lsm6dsox_aux_pw_on_ctrl_get(const stmdev_ctx_t *ctx,
                                     lsm6dsox_ois_on_t *val);
-
 typedef enum
 {
   LSM6DSOX_USE_SAME_XL_FS        = 0,
@@ -3462,8 +3323,7 @@ int32_t lsm6dsox_aux_den_mode_get(const stmdev_ctx_t *ctx,
                                   lsm6dsox_lvl2_ois_t *val);
 
 int32_t lsm6dsox_aux_drdy_on_int2_set(const stmdev_ctx_t *ctx, uint8_t val);
-int32_t lsm6dsox_aux_drdy_on_int2_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
+int32_t lsm6dsox_aux_drdy_on_int2_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -3605,15 +3465,23 @@ int32_t lsm6dsox_i3c_disable_get(const stmdev_ctx_t *ctx,
 
 typedef enum
 {
+  LSM6DSOX_PULL_DOWN_DISC       = 0,
+  LSM6DSOX_PULL_DOWN_CONNECT    = 1,
+} lsm6dsox_int1_pd_en_t;
+int32_t lsm6dsox_int1_mode_set(const stmdev_ctx_t *ctx,
+                               lsm6dsox_int1_pd_en_t val);
+int32_t lsm6dsox_int1_mode_get(const stmdev_ctx_t *ctx,
+                               lsm6dsox_int1_pd_en_t *val);
+
+typedef enum
+{
   LSM6DSOX_PUSH_PULL                         = 0x00,
   LSM6DSOX_OPEN_DRAIN                        = 0x01,
   LSM6DSOX_INT1_NOPULL_DOWN_INT2_PUSH_PULL   = 0x02,
   LSM6DSOX_INT1_NOPULL_DOWN_INT2_OPEN_DRAIN  = 0x03,
 } lsm6dsox_pp_od_t;
-int32_t lsm6dsox_pin_mode_set(const stmdev_ctx_t *ctx,
-                              lsm6dsox_pp_od_t val);
-int32_t lsm6dsox_pin_mode_get(const stmdev_ctx_t *ctx,
-                              lsm6dsox_pp_od_t *val);
+int32_t lsm6dsox_pin_mode_set(const stmdev_ctx_t *ctx, lsm6dsox_pp_od_t val);
+int32_t lsm6dsox_pin_mode_get(const stmdev_ctx_t *ctx, lsm6dsox_pp_od_t *val);
 
 typedef enum
 {
@@ -3812,8 +3680,7 @@ int32_t lsm6dsox_compression_algo_real_time_get(const stmdev_ctx_t *ctx,
                                                 uint8_t *val);
 
 int32_t lsm6dsox_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx, uint8_t val);
-int32_t lsm6dsox_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
+int32_t lsm6dsox_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -3918,7 +3785,7 @@ typedef enum
   LSM6DSOX_SENSORHUB_SLAVE1_TAG,
   LSM6DSOX_SENSORHUB_SLAVE2_TAG,
   LSM6DSOX_SENSORHUB_SLAVE3_TAG,
-  LSM6DSOX_STEP_CPUNTER_TAG,
+  LSM6DSOX_STEP_COUNTER_TAG,
   LSM6DSOX_GAME_ROTATION_TAG,
   LSM6DSOX_GEOMAG_ROTATION_TAG,
   LSM6DSOX_ROTATION_TAG,
@@ -3929,8 +3796,7 @@ int32_t lsm6dsox_fifo_cnt_event_batch_set(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_fifo_cnt_event_batch_get(const stmdev_ctx_t *ctx,
                                           lsm6dsox_trig_counter_bdr_t *val);
 
-int32_t lsm6dsox_rst_batch_counter_set(const stmdev_ctx_t *ctx,
-                                       uint8_t val);
+int32_t lsm6dsox_rst_batch_counter_set(const stmdev_ctx_t *ctx, uint8_t val);
 int32_t lsm6dsox_rst_batch_counter_get(const stmdev_ctx_t *ctx,
                                        uint8_t *val);
 
@@ -3939,8 +3805,7 @@ int32_t lsm6dsox_batch_counter_threshold_set(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_batch_counter_threshold_get(const stmdev_ctx_t *ctx,
                                              uint16_t *val);
 
-int32_t lsm6dsox_fifo_data_level_get(const stmdev_ctx_t *ctx,
-                                     uint16_t *val);
+int32_t lsm6dsox_fifo_data_level_get(const stmdev_ctx_t *ctx, uint16_t *val);
 
 int32_t lsm6dsox_fifo_status_get(const stmdev_ctx_t *ctx,
                                  lsm6dsox_fifo_status2_t *val);
@@ -3957,21 +3822,8 @@ int32_t lsm6dsox_fifo_sensor_tag_get(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_fifo_pedo_batch_set(const stmdev_ctx_t *ctx, uint8_t val);
 int32_t lsm6dsox_fifo_pedo_batch_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
-int32_t lsm6dsox_sh_batch_slave_0_set(const stmdev_ctx_t *ctx, uint8_t val);
-int32_t lsm6dsox_sh_batch_slave_0_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
-
-int32_t lsm6dsox_sh_batch_slave_1_set(const stmdev_ctx_t *ctx, uint8_t val);
-int32_t lsm6dsox_sh_batch_slave_1_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
-
-int32_t lsm6dsox_sh_batch_slave_2_set(const stmdev_ctx_t *ctx, uint8_t val);
-int32_t lsm6dsox_sh_batch_slave_2_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
-
-int32_t lsm6dsox_sh_batch_slave_3_set(const stmdev_ctx_t *ctx, uint8_t val);
-int32_t lsm6dsox_sh_batch_slave_3_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
+int32_t lsm6dsox_sh_batch_slave_set(const stmdev_ctx_t *ctx, uint8_t idx, uint8_t val);
+int32_t lsm6dsox_sh_batch_slave_get(const stmdev_ctx_t *ctx, uint8_t idx, uint8_t *val);
 
 typedef enum
 {
@@ -4027,8 +3879,7 @@ int32_t lsm6dsox_pedo_sens_set(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_pedo_sens_get(const stmdev_ctx_t *ctx,
                                lsm6dsox_pedo_md_t *val);
 
-int32_t lsm6dsox_pedo_step_detect_get(const stmdev_ctx_t *ctx,
-                                      uint8_t *val);
+int32_t lsm6dsox_pedo_step_detect_get(const stmdev_ctx_t *ctx, uint8_t *val);
 
 int32_t lsm6dsox_pedo_debounce_steps_set(const stmdev_ctx_t *ctx,
                                          uint8_t *buff);
@@ -4039,16 +3890,6 @@ int32_t lsm6dsox_pedo_steps_period_set(const stmdev_ctx_t *ctx,
                                        uint16_t val);
 int32_t lsm6dsox_pedo_steps_period_get(const stmdev_ctx_t *ctx,
                                        uint16_t *val);
-
-int32_t lsm6dsox_pedo_adv_detection_set(const stmdev_ctx_t *ctx,
-                                        uint8_t val);
-int32_t lsm6dsox_pedo_adv_detection_get(const stmdev_ctx_t *ctx,
-                                        uint8_t *val);
-
-int32_t lsm6dsox_pedo_false_step_rejection_set(const stmdev_ctx_t *ctx,
-                                               uint8_t val);
-int32_t lsm6dsox_pedo_false_step_rejection_get(const stmdev_ctx_t *ctx,
-                                               uint8_t *val);
 
 typedef enum
 {
@@ -4076,11 +3917,11 @@ int32_t lsm6dsox_mlc_mag_sensitivity_set(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_mlc_mag_sensitivity_get(const stmdev_ctx_t *ctx,
                                          uint16_t *val);
 
-int32_t lsm6dsox_mag_offset_set(const stmdev_ctx_t *ctx, int16_t *val);
+int32_t lsm6dsox_mag_offset_set(const stmdev_ctx_t *ctx, const int16_t *val);
 int32_t lsm6dsox_mag_offset_get(const stmdev_ctx_t *ctx, int16_t *val);
 
-int32_t lsm6dsox_mag_soft_iron_set(const stmdev_ctx_t *ctx, uint16_t *val);
-int32_t lsm6dsox_mag_soft_iron_get(const stmdev_ctx_t *ctx, uint16_t *val);
+int32_t lsm6dsox_mag_soft_iron_set(const stmdev_ctx_t *ctx, const int16_t *val);
+int32_t lsm6dsox_mag_soft_iron_get(const stmdev_ctx_t *ctx, int16_t *val);
 
 typedef enum
 {
@@ -4161,14 +4002,14 @@ typedef struct
   lsm6dsox_fsm_outs6_t    fsm_outs6;
   lsm6dsox_fsm_outs7_t    fsm_outs7;
   lsm6dsox_fsm_outs8_t    fsm_outs8;
-  lsm6dsox_fsm_outs1_t    fsm_outs9;
-  lsm6dsox_fsm_outs2_t    fsm_outs10;
-  lsm6dsox_fsm_outs3_t    fsm_outs11;
-  lsm6dsox_fsm_outs4_t    fsm_outs12;
-  lsm6dsox_fsm_outs5_t    fsm_outs13;
-  lsm6dsox_fsm_outs6_t    fsm_outs14;
-  lsm6dsox_fsm_outs7_t    fsm_outs15;
-  lsm6dsox_fsm_outs8_t    fsm_outs16;
+  lsm6dsox_fsm_outs9_t    fsm_outs9;
+  lsm6dsox_fsm_outs10_t   fsm_outs10;
+  lsm6dsox_fsm_outs11_t   fsm_outs11;
+  lsm6dsox_fsm_outs12_t   fsm_outs12;
+  lsm6dsox_fsm_outs13_t   fsm_outs13;
+  lsm6dsox_fsm_outs14_t   fsm_outs14;
+  lsm6dsox_fsm_outs15_t   fsm_outs15;
+  lsm6dsox_fsm_outs16_t   fsm_outs16;
 } lsm6dsox_fsm_out_t;
 int32_t lsm6dsox_fsm_out_get(const stmdev_ctx_t *ctx,
                              lsm6dsox_fsm_out_t *val);
@@ -4218,29 +4059,7 @@ int32_t lsm6dsox_mlc_data_rate_set(const stmdev_ctx_t *ctx,
 int32_t lsm6dsox_mlc_data_rate_get(const stmdev_ctx_t *ctx,
                                    lsm6dsox_mlc_odr_t *val);
 
-typedef struct
-{
-  lsm6dsox_sensor_hub_1_t   sh_byte_1;
-  lsm6dsox_sensor_hub_2_t   sh_byte_2;
-  lsm6dsox_sensor_hub_3_t   sh_byte_3;
-  lsm6dsox_sensor_hub_4_t   sh_byte_4;
-  lsm6dsox_sensor_hub_5_t   sh_byte_5;
-  lsm6dsox_sensor_hub_6_t   sh_byte_6;
-  lsm6dsox_sensor_hub_7_t   sh_byte_7;
-  lsm6dsox_sensor_hub_8_t   sh_byte_8;
-  lsm6dsox_sensor_hub_9_t   sh_byte_9;
-  lsm6dsox_sensor_hub_10_t  sh_byte_10;
-  lsm6dsox_sensor_hub_11_t  sh_byte_11;
-  lsm6dsox_sensor_hub_12_t  sh_byte_12;
-  lsm6dsox_sensor_hub_13_t  sh_byte_13;
-  lsm6dsox_sensor_hub_14_t  sh_byte_14;
-  lsm6dsox_sensor_hub_15_t  sh_byte_15;
-  lsm6dsox_sensor_hub_16_t  sh_byte_16;
-  lsm6dsox_sensor_hub_17_t  sh_byte_17;
-  lsm6dsox_sensor_hub_18_t  sh_byte_18;
-} lsm6dsox_emb_sh_read_t;
-int32_t lsm6dsox_sh_read_data_raw_get(const stmdev_ctx_t *ctx,
-                                      lsm6dsox_emb_sh_read_t *val,
+int32_t lsm6dsox_sh_read_data_raw_get(const stmdev_ctx_t *ctx, uint8_t *val,
                                       uint8_t len);
 
 typedef enum
@@ -4313,7 +4132,7 @@ typedef struct
   uint8_t   slv0_data;
 } lsm6dsox_sh_cfg_write_t;
 int32_t lsm6dsox_sh_cfg_write(const stmdev_ctx_t *ctx,
-                              lsm6dsox_sh_cfg_write_t *val);
+                              const lsm6dsox_sh_cfg_write_t *val);
 
 typedef struct
 {
@@ -4321,17 +4140,12 @@ typedef struct
   uint8_t   slv_subadd;
   uint8_t   slv_len;
 } lsm6dsox_sh_cfg_read_t;
-int32_t lsm6dsox_sh_slv0_cfg_read(const stmdev_ctx_t *ctx,
-                                  lsm6dsox_sh_cfg_read_t *val);
-int32_t lsm6dsox_sh_slv1_cfg_read(const stmdev_ctx_t *ctx,
-                                  lsm6dsox_sh_cfg_read_t *val);
-int32_t lsm6dsox_sh_slv2_cfg_read(const stmdev_ctx_t *ctx,
-                                  lsm6dsox_sh_cfg_read_t *val);
-int32_t lsm6dsox_sh_slv3_cfg_read(const stmdev_ctx_t *ctx,
-                                  lsm6dsox_sh_cfg_read_t *val);
+int32_t lsm6dsox_sh_slv_cfg_read(const stmdev_ctx_t *ctx, uint8_t idx,
+                                 lsm6dsox_sh_cfg_read_t *val);
 
 int32_t lsm6dsox_sh_status_get(const stmdev_ctx_t *ctx,
                                lsm6dsox_status_master_t *val);
+
 typedef enum
 {
   LSM6DSOX_S4S_TPH_7bit   = 0,
@@ -4368,7 +4182,7 @@ typedef struct
   uint8_t ui;
   uint8_t aux;
 } lsm6dsox_id_t;
-int32_t lsm6dsox_id_get(const stmdev_ctx_t *ctx, stmdev_ctx_t *aux_ctx,
+int32_t lsm6dsox_id_get(const stmdev_ctx_t *ctx, const stmdev_ctx_t *aux_ctx,
                         lsm6dsox_id_t *val);
 
 typedef enum
@@ -4377,8 +4191,8 @@ typedef enum
   LSM6DSOX_SPI_4W      = 0x06, /* Only SPI: SDO / SDI separated pins */
   LSM6DSOX_SPI_3W      = 0x07, /* Only SPI: SDO / SDI share the same pin */
   LSM6DSOX_I2C         = 0x04, /* Only I2C */
-  LSM6DSOX_I3C_T_50us  = 0x02, /* I3C: available time equal to 50 μs */
-  LSM6DSOX_I3C_T_2us   = 0x12, /* I3C: available time equal to 2 μs */
+  LSM6DSOX_I3C_T_50us  = 0x02, /* I3C: available time equal to 50 us */
+  LSM6DSOX_I3C_T_2us   = 0x12, /* I3C: available time equal to 2 us */
   LSM6DSOX_I3C_T_1ms   = 0x22, /* I3C: available time equal to 1 ms */
   LSM6DSOX_I3C_T_25ms  = 0x32, /* I3C: available time equal to 25 ms */
 } lsm6dsox_ui_bus_md_t;
@@ -4395,10 +4209,10 @@ typedef struct
   lsm6dsox_aux_bus_md_t aux_bus_md;
 } lsm6dsox_bus_mode_t;
 int32_t lsm6dsox_bus_mode_set(const stmdev_ctx_t *ctx,
-                              stmdev_ctx_t *aux_ctx,
+                              const stmdev_ctx_t *aux_ctx,
                               lsm6dsox_bus_mode_t val);
 int32_t lsm6dsox_bus_mode_get(const stmdev_ctx_t *ctx,
-                              stmdev_ctx_t *aux_ctx,
+                              const stmdev_ctx_t *aux_ctx,
                               lsm6dsox_bus_mode_t *val);
 
 typedef enum
@@ -4426,7 +4240,7 @@ typedef struct
   uint8_t ois_drdy_g         : 1; /* Gyroscope data ready on OIS */
   uint8_t ois_gyro_settling  : 1; /* Gyroscope is in the settling phase */
 } lsm6dsox_status_t;
-int32_t lsm6dsox_status_get(const stmdev_ctx_t *ctx, stmdev_ctx_t *aux_ctx,
+int32_t lsm6dsox_status_get(const stmdev_ctx_t *ctx, const stmdev_ctx_t *aux_ctx,
                             lsm6dsox_status_t *val);
 
 typedef struct
@@ -4554,10 +4368,11 @@ typedef struct
 } lsm6dsox_pin_int2_route_t;
 
 int32_t lsm6dsox_pin_int2_route_set(const stmdev_ctx_t *ctx,
-                                    stmdev_ctx_t *aux_ctx,
+                                    const stmdev_ctx_t *aux_ctx,
                                     lsm6dsox_pin_int2_route_t val);
+
 int32_t lsm6dsox_pin_int2_route_get(const stmdev_ctx_t *ctx,
-                                    stmdev_ctx_t *aux_ctx,
+                                    const stmdev_ctx_t *aux_ctx,
                                     lsm6dsox_pin_int2_route_t *val);
 
 typedef struct
@@ -4631,13 +4446,6 @@ typedef struct
 int32_t lsm6dsox_all_sources_get(const stmdev_ctx_t *ctx,
                                  lsm6dsox_all_sources_t *val);
 
-typedef struct
-{
-  uint8_t odr_fine_tune;
-} lsm6dsox_dev_cal_t;
-int32_t lsm6dsox_calibration_get(const stmdev_ctx_t *ctx,
-                                 lsm6dsox_dev_cal_t *val);
-
 typedef enum
 {
   LSM6DSOX_XL_UI_OFF       = 0x00, /* in power down */
@@ -4663,7 +4471,7 @@ typedef enum
   LSM6DSOX_XL_UI_1667Hz_HP = 0x08, /* @1kHz66 (high performance) */
   LSM6DSOX_XL_UI_3333Hz_HP = 0x09, /* @3kHz33 (high performance) */
   LSM6DSOX_XL_UI_6667Hz_HP = 0x0A, /* @6kHz66 (high performance) */
-} lsm6dsox_ui_xl_odr_t;
+} lsm6dsox_ui_odr_xl_t;
 
 typedef enum
 {
@@ -4671,7 +4479,7 @@ typedef enum
   LSM6DSOX_XL_UI_4g   = 2,
   LSM6DSOX_XL_UI_8g   = 3,
   LSM6DSOX_XL_UI_16g  = 1, /* OIS full scale is also forced to be 16g */
-} lsm6dsox_ui_xl_fs_t;
+} lsm6dsox_ui_fs_xl_t;
 
 typedef enum
 {
@@ -4691,7 +4499,7 @@ typedef enum
   LSM6DSOX_GY_UI_1667Hz_HP = 0x08, /* gy @1kHz66 (high performance) */
   LSM6DSOX_GY_UI_3333Hz_HP = 0x09, /* gy @3kHz33 (high performance) */
   LSM6DSOX_GY_UI_6667Hz_HP = 0x0A, /* gy @6kHz66 (high performance) */
-} lsm6dsox_ui_gy_odr_t;
+} lsm6dsox_ui_odr_g_t;
 
 typedef enum
 {
@@ -4700,7 +4508,7 @@ typedef enum
   LSM6DSOX_GY_UI_500dps   = 2,
   LSM6DSOX_GY_UI_1000dps  = 4,
   LSM6DSOX_GY_UI_2000dps  = 6,
-} lsm6dsox_ui_gy_fs_t;
+} lsm6dsox_ui_fs_g_t;
 
 typedef enum
 {
@@ -4744,7 +4552,15 @@ typedef enum
   LSM6DSOX_FSM_XL      = 0x01,
   LSM6DSOX_FSM_GY      = 0x02,
   LSM6DSOX_FSM_XL_GY   = 0x03,
-} lsm6dsox_fsm_sens_t;
+} lsm6dsox_sens_fsm_t;
+
+typedef enum
+{
+  LSM6DSOX_FSM_12Hz5 = 0x00,
+  LSM6DSOX_FSM_26Hz  = 0x01,
+  LSM6DSOX_FSM_52Hz  = 0x02,
+  LSM6DSOX_FSM_104Hz = 0x03,
+} lsm6dsox_odr_fsm_t;
 
 typedef enum
 {
@@ -4759,13 +4575,13 @@ typedef struct
   {
     struct
     {
-      lsm6dsox_ui_xl_odr_t odr;
-      lsm6dsox_ui_xl_fs_t fs;
+      lsm6dsox_ui_odr_xl_t odr;
+      lsm6dsox_ui_fs_xl_t fs;
     } xl;
     struct
     {
-      lsm6dsox_ui_gy_odr_t odr;
-      lsm6dsox_ui_gy_fs_t fs;
+      lsm6dsox_ui_odr_g_t odr;
+      lsm6dsox_ui_fs_g_t fs;
     } gy;
   } ui;
   struct
@@ -4784,8 +4600,8 @@ typedef struct
   } ois;
   struct
   {
-    lsm6dsox_fsm_sens_t sens;
-    lsm6dsox_fsm_odr_t odr;
+    lsm6dsox_sens_fsm_t sens;
+    lsm6dsox_odr_fsm_t odr;
   } fsm;
   struct
   {
@@ -4793,9 +4609,12 @@ typedef struct
     lsm6dsox_mlc_odr_t odr;
   } mlc;
 } lsm6dsox_md_t;
-int32_t lsm6dsox_mode_set(const stmdev_ctx_t *ctx, stmdev_ctx_t *aux_ctx,
+
+int32_t lsm6dsox_mode_set(const stmdev_ctx_t *ctx,
+                          const stmdev_ctx_t *aux_ctx,
                           lsm6dsox_md_t *val);
-int32_t lsm6dsox_mode_get(const stmdev_ctx_t *ctx, stmdev_ctx_t *aux_ctx,
+int32_t lsm6dsox_mode_get(const stmdev_ctx_t *ctx,
+                          const stmdev_ctx_t *aux_ctx,
                           lsm6dsox_md_t *val);
 
 typedef struct
@@ -4832,9 +4651,8 @@ typedef struct
     } gy;
   } ois;
 } lsm6dsox_data_t;
-int32_t lsm6dsox_data_get(const stmdev_ctx_t *ctx, stmdev_ctx_t *aux_ctx,
-                          lsm6dsox_md_t *md, lsm6dsox_data_t *data);
-
+int32_t lsm6dsox_data_get(const stmdev_ctx_t *ctx, const stmdev_ctx_t *aux_ctx,
+                          const lsm6dsox_md_t *md, lsm6dsox_data_t *data);
 typedef struct
 {
   uint8_t sig_mot      : 1; /* significant motion */
@@ -4842,12 +4660,12 @@ typedef struct
   uint8_t step         : 1; /* step counter/detector */
   uint8_t mlc          : 1; /* machine learning core */
   uint8_t fsm          : 1; /* finite state machine */
-  uint8_t fifo_compr   : 1; /* mlc 8 interrupt event */
+  uint8_t fifo_compr   : 1; /* FIFO compression */
 } lsm6dsox_emb_sens_t;
 int32_t lsm6dsox_embedded_sens_set(const stmdev_ctx_t *ctx,
-                                   lsm6dsox_emb_sens_t *emb_sens);
+                                   const lsm6dsox_emb_sens_t *val);
 int32_t lsm6dsox_embedded_sens_get(const stmdev_ctx_t *ctx,
-                                   lsm6dsox_emb_sens_t *emb_sens);
+                                   lsm6dsox_emb_sens_t *val);
 int32_t lsm6dsox_embedded_sens_off(const stmdev_ctx_t *ctx);
 
 /**

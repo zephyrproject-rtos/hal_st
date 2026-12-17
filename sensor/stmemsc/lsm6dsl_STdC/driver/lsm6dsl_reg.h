@@ -108,8 +108,18 @@ typedef struct
   *
   */
 
-typedef int32_t (*stmdev_write_ptr)(void *, uint8_t, const uint8_t *, uint16_t);
-typedef int32_t (*stmdev_read_ptr)(void *, uint8_t, uint8_t *, uint16_t);
+typedef int32_t (*stmdev_write_ptr)(
+    void *handle,
+    uint8_t reg,
+    const uint8_t *buf,
+    uint16_t len);
+
+typedef int32_t (*stmdev_read_ptr)(
+    void *handle,
+    uint8_t reg,
+    uint8_t *buf,
+    uint16_t len);
+
 typedef void (*stmdev_mdelay_ptr)(uint32_t millisec);
 
 typedef struct
@@ -2062,7 +2072,7 @@ typedef enum
 
   LSM6DSL_HP_DISABLE_LP1_LIGHT        = 0x0A,
   LSM6DSL_HP_DISABLE_LP1_NORMAL       = 0x09,
-  LSM6DSL_HP_DISABLE_LP1_STRONG        = 0x08,
+  LSM6DSL_HP_DISABLE_LP1_STRONG       = 0x08,
   LSM6DSL_HP_DISABLE_LP1_AGGRESSIVE   = 0x0B,
 
   LSM6DSL_HP_16mHz_LP1_LIGHT          = 0x8A,

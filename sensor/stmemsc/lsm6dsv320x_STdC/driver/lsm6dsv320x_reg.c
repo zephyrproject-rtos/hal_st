@@ -600,7 +600,7 @@ int32_t lsm6dsv320x_xl_setup(
   lsm6dsv320x_ctrl1_t ctrl1 = {0};
   lsm6dsv320x_ctrl2_t ctrl2 = {0};
   lsm6dsv320x_haodr_cfg_t haodr = {0};
-  uint8_t xl_ha = ((uint8_t) xl_odr >> 4) & 0xFU;
+  uint8_t xl_ha;
   uint8_t both_on = 0;
   uint8_t buff[2] = {0};
 
@@ -613,6 +613,8 @@ int32_t lsm6dsv320x_xl_setup(
       return ret;
     }
   }
+
+  xl_ha = ((uint8_t) xl_odr >> 4) & 0xFU;
 
   if (xl_mode == LSM6DSV320X_XL_UNCHANGED_MD)
   {
@@ -728,7 +730,7 @@ int32_t lsm6dsv320x_gy_setup(
   lsm6dsv320x_ctrl1_t ctrl1 = {0};
   lsm6dsv320x_ctrl2_t ctrl2 = {0};
   lsm6dsv320x_haodr_cfg_t haodr = {0};
-  uint8_t gy_ha = ((uint8_t) gy_odr >> 4) & 0xFU;
+  uint8_t gy_ha;
   uint8_t both_on = 0;
   uint8_t buff[2] = {0};
 
@@ -741,6 +743,8 @@ int32_t lsm6dsv320x_gy_setup(
       return ret;
     }
   }
+
+  gy_ha = ((uint8_t) gy_odr >> 4) & 0xFU;
 
   if (gy_mode == LSM6DSV320X_GY_UNCHANGED_MD)
   {
@@ -5033,7 +5037,7 @@ int32_t lsm6dsv320x_fifo_status_get(const stmdev_ctx_t *ctx,
   val->fifo_full = status.fifo_full_ia;
   val->fifo_th = status.fifo_wtm_ia;
 
-  val->fifo_level = (uint16_t)(buff[0] | ((uint16_t)(buff[1] & 0x01U) << 8));
+  val->fifo_level = (uint16_t)(buff[0] | ((uint16_t)(buff[1] & 0x01U) << 8)) & 0x1FFU;
 
   return ret;
 }
@@ -8740,7 +8744,7 @@ int32_t lsm6dsv320x_sh_cfg_write(const stmdev_ctx_t *ctx,
     goto exit;
   }
 
-  reg.target0_add = (val->tgt0_add >> 1) & 0x07U;
+  reg.target0_add = (val->tgt0_add >> 1) & 0x7FU;
   reg.rw_0 = 0;
   ret = lsm6dsv320x_write_reg(ctx, LSM6DSV320X_TGT0_ADD, (uint8_t *)&reg, 1);
   if (ret != 0)
@@ -8858,7 +8862,7 @@ int32_t lsm6dsv320x_sh_tgt_cfg_read(const stmdev_ctx_t *ctx, uint8_t idx,
     return ret;
   }
 
-  tgt_add.target0_add = (val->tgt_add >> 1) & 0x07U;
+  tgt_add.target0_add = (val->tgt_add >> 1) & 0x7FU;
   tgt_add.rw_0 = 1;
   ret = lsm6dsv320x_write_reg(ctx, LSM6DSV320X_TGT0_ADD + (uint8_t)(idx * 3U),
                               (uint8_t *)&tgt_add, 1);
