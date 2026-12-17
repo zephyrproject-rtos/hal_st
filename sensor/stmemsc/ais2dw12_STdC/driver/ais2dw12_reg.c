@@ -49,7 +49,7 @@ int32_t __weak ais2dw12_read_reg(const stmdev_ctx_t *ctx, uint8_t reg,
                                  uint8_t *data,
                                  uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   if (ctx == NULL)
   {
@@ -75,7 +75,7 @@ int32_t __weak ais2dw12_write_reg(const stmdev_ctx_t *ctx, uint8_t reg,
                                   uint8_t *data,
                                   uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   if (ctx == NULL)
   {
@@ -101,22 +101,22 @@ int32_t __weak ais2dw12_write_reg(const stmdev_ctx_t *ctx, uint8_t reg,
 
 float_t ais2dw12_from_fs2_to_mg(int16_t lsb)
 {
-  return ((float_t)lsb) * 0.244f;
+  return (float_t)(lsb >> 2) * 0.244f;
 }
 
 float_t ais2dw12_from_fs4_to_mg(int16_t lsb)
 {
-  return ((float_t)lsb) * 0.488f;
+  return (float_t)(lsb >> 2) * 0.488f;
 }
 
 float_t ais2dw12_from_fs2_pw1_to_mg(int16_t lsb)
 {
-  return ((float_t)lsb) * 0.976f;
+  return (float_t)(lsb >> 4) * 0.976f;
 }
 
 float_t ais2dw12_from_fs4_pw1_to_mg(int16_t lsb)
 {
-  return ((float_t)lsb) * 1.952f;
+  return (float_t)(lsb >> 4) * 1.952f;
 }
 
 float_t ais2dw12_from_lsb_to_celsius(int16_t lsb)
@@ -149,14 +149,14 @@ int32_t ais2dw12_power_mode_set(const stmdev_ctx_t *ctx,
                                 ais2dw12_mode_t val)
 {
   ais2dw12_ctrl1_t ctrl1;
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL1, (uint8_t *) &ctrl1, 1);
 
   if (ret == 0)
   {
-    ctrl1.pw_mode = ((uint8_t) val & 0x0CU) >> 2;
-    ctrl1.op_mode = (uint8_t) val & 0x03U;
+    ctrl1.op_mode = ((uint8_t) val & 0x0CU) >> 2;
+    ctrl1.pw_mode = (uint8_t) val & 0x03U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL1, (uint8_t *) &ctrl1, 1);
   }
 
@@ -175,7 +175,7 @@ int32_t ais2dw12_power_mode_get(const stmdev_ctx_t *ctx,
                                 ais2dw12_mode_t *val)
 {
   ais2dw12_ctrl1_t ctrl1;
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL1, (uint8_t *) &ctrl1, 1);
 
@@ -223,15 +223,15 @@ int32_t ais2dw12_power_mode_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_data_rate_set(const stmdev_ctx_t *ctx, ais2dw12_odr_t val)
 {
-  ais2dw12_ctrl1_t ctrl1;
-  ais2dw12_ctrl3_t ctrl3;
-  int32_t ret;
+  ais2dw12_ctrl1_t ctrl1 = {0};
+  ais2dw12_ctrl3_t ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL1, (uint8_t *) &ctrl1, 1);
 
   if (ret == 0)
   {
-    ctrl1.odr = (uint8_t) val;
+    ctrl1.odr = (uint8_t)(val & 0x0F);
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL1, (uint8_t *) &ctrl1, 1);
   }
 
@@ -242,7 +242,7 @@ int32_t ais2dw12_data_rate_set(const stmdev_ctx_t *ctx, ais2dw12_odr_t val)
 
   if (ret == 0)
   {
-    ctrl3.slp_mode = ((uint8_t) val & 0x30U) >> 4;
+    ctrl3.slp_mode = ((uint8_t)val >> 4) & 0x03U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &ctrl3, 1);
   }
 
@@ -259,9 +259,9 @@ int32_t ais2dw12_data_rate_set(const stmdev_ctx_t *ctx, ais2dw12_odr_t val)
   */
 int32_t ais2dw12_data_rate_get(const stmdev_ctx_t *ctx, ais2dw12_odr_t *val)
 {
-  ais2dw12_ctrl1_t ctrl1;
-  ais2dw12_ctrl3_t ctrl3;
-  int32_t ret;
+  ais2dw12_ctrl1_t ctrl1 = {0};
+  ais2dw12_ctrl3_t ctrl3 = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL1, (uint8_t *) &ctrl1, 1);
   if (ret == 0)
@@ -324,14 +324,14 @@ int32_t ais2dw12_data_rate_get(const stmdev_ctx_t *ctx, ais2dw12_odr_t *val)
   */
 int32_t ais2dw12_block_data_update_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.bdu = val;
+    reg.bdu = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   }
 
@@ -349,8 +349,8 @@ int32_t ais2dw12_block_data_update_set(const stmdev_ctx_t *ctx, uint8_t val)
 int32_t ais2dw12_block_data_update_get(const stmdev_ctx_t *ctx,
                                        uint8_t *val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   if (ret == 0)
@@ -371,14 +371,14 @@ int32_t ais2dw12_block_data_update_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_full_scale_set(const stmdev_ctx_t *ctx, ais2dw12_fs_t val)
 {
-  ais2dw12_ctrl6_t reg;
-  int32_t ret;
+  ais2dw12_ctrl6_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.fs = (uint8_t) val;
+    reg.fs = (uint8_t)val & 0x03U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &reg, 1);
   }
 
@@ -395,8 +395,8 @@ int32_t ais2dw12_full_scale_set(const stmdev_ctx_t *ctx, ais2dw12_fs_t val)
   */
 int32_t ais2dw12_full_scale_get(const stmdev_ctx_t *ctx, ais2dw12_fs_t *val)
 {
-  ais2dw12_ctrl6_t reg;
-  int32_t ret;
+  ais2dw12_ctrl6_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &reg, 1);
 
@@ -429,7 +429,7 @@ int32_t ais2dw12_full_scale_get(const stmdev_ctx_t *ctx, ais2dw12_fs_t *val)
 int32_t ais2dw12_status_reg_get(const stmdev_ctx_t *ctx,
                                 ais2dw12_status_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_STATUS, (uint8_t *) val, 1);
 
@@ -446,8 +446,8 @@ int32_t ais2dw12_status_reg_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_flag_data_ready_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_status_t reg;
-  int32_t ret;
+  ais2dw12_status_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_STATUS, (uint8_t *) &reg, 1);
   if (ret == 0)
@@ -469,7 +469,7 @@ int32_t ais2dw12_flag_data_ready_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t ais2dw12_all_sources_get(const stmdev_ctx_t *ctx,
                                  ais2dw12_all_sources_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_STATUS_DUP, (uint8_t *) val, 4);
 
@@ -488,7 +488,7 @@ int32_t ais2dw12_all_sources_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_usr_offset_x_set(const stmdev_ctx_t *ctx, uint8_t *buff)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_write_reg(ctx, AIS2DW12_X_OFS_USR, buff, 1);
 
@@ -507,7 +507,7 @@ int32_t ais2dw12_usr_offset_x_set(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t ais2dw12_usr_offset_x_get(const stmdev_ctx_t *ctx, uint8_t *buff)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_X_OFS_USR, buff, 1);
 
@@ -526,7 +526,7 @@ int32_t ais2dw12_usr_offset_x_get(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t ais2dw12_usr_offset_y_set(const stmdev_ctx_t *ctx, uint8_t *buff)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_write_reg(ctx, AIS2DW12_Y_OFS_USR, buff, 1);
 
@@ -545,7 +545,7 @@ int32_t ais2dw12_usr_offset_y_set(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t ais2dw12_usr_offset_y_get(const stmdev_ctx_t *ctx, uint8_t *buff)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_Y_OFS_USR, buff, 1);
 
@@ -564,7 +564,7 @@ int32_t ais2dw12_usr_offset_y_get(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t ais2dw12_usr_offset_z_set(const stmdev_ctx_t *ctx, uint8_t *buff)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_write_reg(ctx, AIS2DW12_Z_OFS_USR, buff, 1);
 
@@ -583,7 +583,7 @@ int32_t ais2dw12_usr_offset_z_set(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t ais2dw12_usr_offset_z_get(const stmdev_ctx_t *ctx, uint8_t *buff)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_Z_OFS_USR, buff, 1);
 
@@ -603,14 +603,14 @@ int32_t ais2dw12_usr_offset_z_get(const stmdev_ctx_t *ctx, uint8_t *buff)
 int32_t ais2dw12_offset_weight_set(const stmdev_ctx_t *ctx,
                                    ais2dw12_usr_off_w_t val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.usr_off_w = (uint8_t) val;
+    reg.usr_off_w = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   }
 
@@ -629,8 +629,8 @@ int32_t ais2dw12_offset_weight_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_offset_weight_get(const stmdev_ctx_t *ctx,
                                    ais2dw12_usr_off_w_t *val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
 
@@ -678,14 +678,13 @@ int32_t ais2dw12_offset_weight_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t buff[2];
-  int32_t ret;
+  uint8_t buff[2] = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_OUT_T_L, buff, 2);
   if (ret == 0)
   {
-    *val = (int16_t)buff[1];
-    *val = (*val * 256) + (int16_t)buff[0];
+    *val = (int16_t)(((uint16_t)buff[1] << 8) + buff[0]) ;
   }
 
   return ret;
@@ -702,8 +701,8 @@ int32_t ais2dw12_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
   */
 int32_t ais2dw12_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t buff[6];
-  int32_t ret;
+  uint8_t buff[6] = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_OUT_X_L, buff, 6);
   if (ret != 0)
@@ -711,12 +710,9 @@ int32_t ais2dw12_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
     return ret;
   }
 
-  val[0] = (int16_t)buff[1];
-  val[0] = (val[0] * 256) + (int16_t)buff[0];
-  val[1] = (int16_t)buff[3];
-  val[1] = (val[1] * 256) + (int16_t)buff[2];
-  val[2] = (int16_t)buff[5];
-  val[2] = (val[2] * 256) + (int16_t)buff[4];
+  val[0] = (int16_t)(((uint16_t)buff[1] << 8) + buff[0]) ;
+  val[1] = (int16_t)(((uint16_t)buff[3] << 8) + buff[2]) ;
+  val[2] = (int16_t)(((uint16_t)buff[5] << 8) + buff[4]) ;
 
   return ret;
 }
@@ -743,7 +739,7 @@ int32_t ais2dw12_acceleration_raw_get(const stmdev_ctx_t *ctx, int16_t *val)
   */
 int32_t ais2dw12_device_id_get(const stmdev_ctx_t *ctx, uint8_t *buff)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WHO_AM_I, buff, 1);
 
@@ -761,14 +757,14 @@ int32_t ais2dw12_device_id_get(const stmdev_ctx_t *ctx, uint8_t *buff)
   */
 int32_t ais2dw12_auto_increment_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.if_add_inc = val;
+    reg.if_add_inc = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   }
 
@@ -786,8 +782,8 @@ int32_t ais2dw12_auto_increment_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_auto_increment_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -809,8 +805,8 @@ int32_t ais2dw12_auto_increment_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_reset_set(const stmdev_ctx_t *ctx)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
 
@@ -833,8 +829,8 @@ int32_t ais2dw12_reset_set(const stmdev_ctx_t *ctx)
   */
 int32_t ais2dw12_reset_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -856,8 +852,8 @@ int32_t ais2dw12_reset_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_boot_set(const stmdev_ctx_t *ctx)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
 
@@ -880,8 +876,8 @@ int32_t ais2dw12_boot_set(const stmdev_ctx_t *ctx)
   */
 int32_t ais2dw12_boot_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -904,14 +900,14 @@ int32_t ais2dw12_boot_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_self_test_set(const stmdev_ctx_t *ctx, ais2dw12_st_t val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.st = (uint8_t) val;
+    reg.st = (uint8_t)val & 0x03U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   }
 
@@ -928,8 +924,8 @@ int32_t ais2dw12_self_test_set(const stmdev_ctx_t *ctx, ais2dw12_st_t val)
   */
 int32_t ais2dw12_self_test_get(const stmdev_ctx_t *ctx, ais2dw12_st_t *val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -970,14 +966,14 @@ int32_t ais2dw12_self_test_get(const stmdev_ctx_t *ctx, ais2dw12_st_t *val)
 int32_t ais2dw12_data_ready_mode_set(const stmdev_ctx_t *ctx,
                                      ais2dw12_drdy_pulsed_t val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.drdy_pulsed = (uint8_t) val;
+    reg.drdy_pulsed = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   }
 
@@ -995,8 +991,8 @@ int32_t ais2dw12_data_ready_mode_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_data_ready_mode_get(const stmdev_ctx_t *ctx,
                                      ais2dw12_drdy_pulsed_t *val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1046,15 +1042,15 @@ int32_t ais2dw12_data_ready_mode_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_filter_path_set(const stmdev_ctx_t *ctx,
                                  ais2dw12_fds_t val)
 {
-  ais2dw12_ctrl6_t ctrl6;
-  ais2dw12_ctrl7_t ctrl_reg7;
-  int32_t ret;
+  ais2dw12_ctrl6_t ctrl6 = {0};
+  ais2dw12_ctrl7_t ctrl_reg7 = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &ctrl6, 1);
 
   if (ret == 0)
   {
-    ctrl6.fds = ((uint8_t) val & 0x10U) >> 4;
+    ctrl6.fds = ((uint8_t)val >> 4) & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &ctrl6, 1);
   }
 
@@ -1083,9 +1079,9 @@ int32_t ais2dw12_filter_path_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_filter_path_get(const stmdev_ctx_t *ctx,
                                  ais2dw12_fds_t *val)
 {
-  ais2dw12_ctrl6_t ctrl6;
-  ais2dw12_ctrl7_t ctrl_reg7;
-  int32_t ret;
+  ais2dw12_ctrl6_t ctrl6 = {0};
+  ais2dw12_ctrl7_t ctrl_reg7 = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &ctrl6, 1);
   if (ret == 0)
@@ -1130,8 +1126,8 @@ int32_t ais2dw12_filter_path_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_filter_bandwidth_set(const stmdev_ctx_t *ctx,
                                       ais2dw12_bw_filt_t val)
 {
-  ais2dw12_ctrl6_t reg;
-  int32_t ret;
+  ais2dw12_ctrl6_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &reg, 1);
 
@@ -1142,7 +1138,7 @@ int32_t ais2dw12_filter_bandwidth_set(const stmdev_ctx_t *ctx,
       reg.fds = 0;
     }
 
-    reg.bw_filt = (uint8_t) val;
+    reg.bw_filt = (uint8_t)val & 0x03U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &reg, 1);
   }
 
@@ -1161,8 +1157,8 @@ int32_t ais2dw12_filter_bandwidth_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_filter_bandwidth_get(const stmdev_ctx_t *ctx,
                                       ais2dw12_bw_filt_t *val)
 {
-  ais2dw12_ctrl6_t reg;
-  int32_t ret;
+  ais2dw12_ctrl6_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL6, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1213,14 +1209,14 @@ int32_t ais2dw12_filter_bandwidth_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_reference_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.hp_ref_mode = val;
+    reg.hp_ref_mode = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   }
 
@@ -1237,8 +1233,8 @@ int32_t ais2dw12_reference_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_reference_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1274,14 +1270,14 @@ int32_t ais2dw12_reference_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_spi_mode_set(const stmdev_ctx_t *ctx, ais2dw12_sim_t val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.sim = (uint8_t) val;
+    reg.sim = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   }
 
@@ -1298,8 +1294,8 @@ int32_t ais2dw12_spi_mode_set(const stmdev_ctx_t *ctx, ais2dw12_sim_t val)
   */
 int32_t ais2dw12_spi_mode_get(const stmdev_ctx_t *ctx, ais2dw12_sim_t *val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1337,14 +1333,14 @@ int32_t ais2dw12_spi_mode_get(const stmdev_ctx_t *ctx, ais2dw12_sim_t *val)
 int32_t ais2dw12_i2c_interface_set(const stmdev_ctx_t *ctx,
                                    ais2dw12_i2c_disable_t val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.i2c_disable = (uint8_t) val;
+    reg.i2c_disable = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   }
 
@@ -1362,8 +1358,8 @@ int32_t ais2dw12_i2c_interface_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_i2c_interface_get(const stmdev_ctx_t *ctx,
                                    ais2dw12_i2c_disable_t *val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1400,14 +1396,14 @@ int32_t ais2dw12_i2c_interface_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_cs_mode_set(const stmdev_ctx_t *ctx,
                              ais2dw12_cs_pu_disc_t val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.cs_pu_disc = (uint8_t) val;
+    reg.cs_pu_disc = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   }
 
@@ -1425,8 +1421,8 @@ int32_t ais2dw12_cs_mode_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_cs_mode_get(const stmdev_ctx_t *ctx,
                              ais2dw12_cs_pu_disc_t *val)
 {
-  ais2dw12_ctrl2_t reg;
-  int32_t ret;
+  ais2dw12_ctrl2_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL2, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1475,14 +1471,14 @@ int32_t ais2dw12_cs_mode_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_pin_polarity_set(const stmdev_ctx_t *ctx,
                                   ais2dw12_h_lactive_t val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.h_lactive = (uint8_t) val;
+    reg.h_lactive = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   }
 
@@ -1500,8 +1496,8 @@ int32_t ais2dw12_pin_polarity_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_pin_polarity_get(const stmdev_ctx_t *ctx,
                                   ais2dw12_h_lactive_t *val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1538,14 +1534,14 @@ int32_t ais2dw12_pin_polarity_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_int_notification_set(const stmdev_ctx_t *ctx,
                                       ais2dw12_lir_t val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.lir = (uint8_t) val;
+    reg.lir = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   }
 
@@ -1563,8 +1559,8 @@ int32_t ais2dw12_int_notification_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_int_notification_get(const stmdev_ctx_t *ctx,
                                       ais2dw12_lir_t *val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1600,14 +1596,14 @@ int32_t ais2dw12_int_notification_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_pin_mode_set(const stmdev_ctx_t *ctx, ais2dw12_pp_od_t val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.pp_od = (uint8_t) val;
+    reg.pp_od = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   }
 
@@ -1625,8 +1621,8 @@ int32_t ais2dw12_pin_mode_set(const stmdev_ctx_t *ctx, ais2dw12_pp_od_t val)
 int32_t ais2dw12_pin_mode_get(const stmdev_ctx_t *ctx,
                               ais2dw12_pp_od_t *val)
 {
-  ais2dw12_ctrl3_t reg;
-  int32_t ret;
+  ais2dw12_ctrl3_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL3, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1664,9 +1660,9 @@ int32_t ais2dw12_pin_int1_route_set(const stmdev_ctx_t *ctx,
                                     ais2dw12_ctrl4_int1_t *val)
 {
 
-  ais2dw12_ctrl5_int2_t ctrl5_int2;
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl5_int2_t ctrl5_int2 = {0};
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL5_INT2,
                           (uint8_t *) &ctrl5_int2, 1);
@@ -1716,7 +1712,7 @@ int32_t ais2dw12_pin_int1_route_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_pin_int1_route_get(const stmdev_ctx_t *ctx,
                                     ais2dw12_ctrl4_int1_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL4_INT1,
                           (uint8_t *) val, 1);
@@ -1735,9 +1731,9 @@ int32_t ais2dw12_pin_int1_route_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_pin_int2_route_set(const stmdev_ctx_t *ctx,
                                     ais2dw12_ctrl5_int2_t *val)
 {
-  ais2dw12_ctrl7_t ctrl_reg7;
-  ais2dw12_ctrl4_int1_t  ctrl4_int1;
-  int32_t ret;
+  ais2dw12_ctrl7_t ctrl_reg7 = {0};
+  ais2dw12_ctrl4_int1_t  ctrl4_int1 = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL4_INT1,
                           (uint8_t *)&ctrl4_int1, 1);
@@ -1787,7 +1783,7 @@ int32_t ais2dw12_pin_int2_route_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_pin_int2_route_get(const stmdev_ctx_t *ctx,
                                     ais2dw12_ctrl5_int2_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL5_INT2,
                           (uint8_t *) val, 1);
@@ -1804,14 +1800,14 @@ int32_t ais2dw12_pin_int2_route_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_all_on_int1_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.int2_on_int1 = val;
+    reg.int2_on_int1 = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   }
 
@@ -1828,8 +1824,8 @@ int32_t ais2dw12_all_on_int1_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_all_on_int1_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1865,14 +1861,14 @@ int32_t ais2dw12_all_on_int1_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_wkup_threshold_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_wake_up_ths_t reg;
-  int32_t ret;
+  ais2dw12_wake_up_ths_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_THS, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.wk_ths = val;
+    reg.wk_ths = (uint8_t)(val & 0x3F);
     ret = ais2dw12_write_reg(ctx, AIS2DW12_WAKE_UP_THS, (uint8_t *) &reg, 1);
   }
 
@@ -1889,8 +1885,8 @@ int32_t ais2dw12_wkup_threshold_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_wkup_threshold_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_wake_up_ths_t reg;
-  int32_t ret;
+  ais2dw12_wake_up_ths_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_THS, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1913,14 +1909,14 @@ int32_t ais2dw12_wkup_threshold_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_wkup_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_wake_up_dur_t reg;
-  int32_t ret;
+  ais2dw12_wake_up_dur_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_DUR, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.wake_dur = val;
+    reg.wake_dur = (uint8_t)val & 0x03U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_WAKE_UP_DUR, (uint8_t *) &reg, 1);
   }
 
@@ -1937,8 +1933,8 @@ int32_t ais2dw12_wkup_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_wkup_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_wake_up_dur_t reg;
-  int32_t ret;
+  ais2dw12_wake_up_dur_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_DUR, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -1962,14 +1958,14 @@ int32_t ais2dw12_wkup_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t ais2dw12_wkup_feed_data_set(const stmdev_ctx_t *ctx,
                                     ais2dw12_usr_off_on_wu_t val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.usr_off_on_wu = (uint8_t) val;
+    reg.usr_off_on_wu = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   }
 
@@ -1987,8 +1983,8 @@ int32_t ais2dw12_wkup_feed_data_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_wkup_feed_data_get(const stmdev_ctx_t *ctx,
                                     ais2dw12_usr_off_on_wu_t *val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2040,9 +2036,9 @@ int32_t ais2dw12_wkup_feed_data_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_act_mode_set(const stmdev_ctx_t *ctx,
                               ais2dw12_sleep_on_t val)
 {
-  ais2dw12_wake_up_ths_t wake_up_ths;
-  ais2dw12_wake_up_dur_t wake_up_dur;
-  int32_t ret;
+  ais2dw12_wake_up_ths_t wake_up_ths = {0};
+  ais2dw12_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_THS,
                           (uint8_t *) &wake_up_ths, 1);
@@ -2055,8 +2051,8 @@ int32_t ais2dw12_act_mode_set(const stmdev_ctx_t *ctx,
 
   if (ret == 0)
   {
-    wake_up_ths.sleep_on = (uint8_t) val & 0x01U;
-    wake_up_dur.stationary = ((uint8_t)val & 0x02U) >> 1;
+    wake_up_ths.sleep_on = (uint8_t)val & 0x01U;
+    wake_up_dur.stationary = ((uint8_t)val >> 1) & 0x01U;
     uint8_t buf[2] = {*(uint8_t *) &wake_up_ths, *(uint8_t *) &wake_up_dur};
     ret = ais2dw12_write_reg(ctx, AIS2DW12_WAKE_UP_THS, buf, 2);
   }
@@ -2076,9 +2072,9 @@ int32_t ais2dw12_act_mode_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_act_mode_get(const stmdev_ctx_t *ctx,
                               ais2dw12_sleep_on_t *val)
 {
-  ais2dw12_wake_up_ths_t wake_up_ths;
-  ais2dw12_wake_up_dur_t wake_up_dur;;
-  int32_t ret;
+  ais2dw12_wake_up_ths_t wake_up_ths = {0};
+  ais2dw12_wake_up_dur_t wake_up_dur = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_THS,
                           (uint8_t *) &wake_up_ths, 1);
@@ -2122,14 +2118,14 @@ int32_t ais2dw12_act_mode_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_act_sleep_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_wake_up_dur_t reg;
-  int32_t ret;
+  ais2dw12_wake_up_dur_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_DUR, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.sleep_dur = val;
+    reg.sleep_dur = (uint8_t)(val & 0x0F);
     ret = ais2dw12_write_reg(ctx, AIS2DW12_WAKE_UP_DUR, (uint8_t *) &reg, 1);
   }
 
@@ -2146,8 +2142,8 @@ int32_t ais2dw12_act_sleep_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_act_sleep_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_wake_up_dur_t reg;
-  int32_t ret;
+  ais2dw12_wake_up_dur_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_DUR, (uint8_t *) &reg, 1);
   if (ret == 0)
@@ -2181,14 +2177,14 @@ int32_t ais2dw12_act_sleep_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_6d_threshold_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_sixd_ths_t reg;
-  int32_t ret;
+  ais2dw12_sixd_ths_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_SIXD_THS, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg._6d_ths = val;
+    reg._6d_ths = (uint8_t)val & 0x02U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_SIXD_THS, (uint8_t *) &reg, 1);
   }
 
@@ -2205,8 +2201,8 @@ int32_t ais2dw12_6d_threshold_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_6d_threshold_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_sixd_ths_t reg;
-  int32_t ret;
+  ais2dw12_sixd_ths_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_SIXD_THS, (uint8_t *) &reg, 1);
 
@@ -2230,14 +2226,14 @@ int32_t ais2dw12_6d_threshold_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_4d_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_sixd_ths_t reg;
-  int32_t ret;
+  ais2dw12_sixd_ths_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_SIXD_THS, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg._4d_en = val;
+    reg._4d_en = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_SIXD_THS, (uint8_t *) &reg, 1);
   }
 
@@ -2254,8 +2250,8 @@ int32_t ais2dw12_4d_mode_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_4d_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_sixd_ths_t reg;
-  int32_t ret;
+  ais2dw12_sixd_ths_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_SIXD_THS, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2279,7 +2275,7 @@ int32_t ais2dw12_4d_mode_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t ais2dw12_6d_src_get(const stmdev_ctx_t *ctx,
                             ais2dw12_sixd_src_t *val)
 {
-  int32_t ret;
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_SIXD_SRC, (uint8_t *) val, 1);
 
@@ -2296,14 +2292,14 @@ int32_t ais2dw12_6d_src_get(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_6d_feed_data_set(const stmdev_ctx_t *ctx,
                                   ais2dw12_lpass_on6d_t val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.lpass_on6d = (uint8_t) val;
+    reg.lpass_on6d = (uint8_t)val & 0x01U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   }
 
@@ -2321,8 +2317,8 @@ int32_t ais2dw12_6d_feed_data_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_6d_feed_data_get(const stmdev_ctx_t *ctx,
                                   ais2dw12_lpass_on6d_t *val)
 {
-  ais2dw12_ctrl7_t reg;
-  int32_t ret;
+  ais2dw12_ctrl7_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_CTRL7, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2372,9 +2368,9 @@ int32_t ais2dw12_6d_feed_data_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_ff_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_wake_up_dur_t wake_up_dur;
-  ais2dw12_free_fall_t free_fall;
-  int32_t ret;
+  ais2dw12_wake_up_dur_t wake_up_dur = {0};
+  ais2dw12_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_DUR,
                           (uint8_t *) &wake_up_dur, 1);
@@ -2387,7 +2383,7 @@ int32_t ais2dw12_ff_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    wake_up_dur.ff_dur = ((uint8_t) val & 0x20U) >> 5;
+    wake_up_dur.ff_dur = ((uint8_t) val >> 5) & 0x01U;
     free_fall.ff_dur = (uint8_t) val & 0x1FU;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_WAKE_UP_DUR,
                              (uint8_t *) &wake_up_dur, 1);
@@ -2413,9 +2409,9 @@ int32_t ais2dw12_ff_dur_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_ff_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_wake_up_dur_t wake_up_dur;
-  ais2dw12_free_fall_t free_fall;
-  int32_t ret;
+  ais2dw12_wake_up_dur_t wake_up_dur = {0};
+  ais2dw12_free_fall_t free_fall = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_WAKE_UP_DUR,
                           (uint8_t *) &wake_up_dur, 1);
@@ -2426,7 +2422,7 @@ int32_t ais2dw12_ff_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
   }
   if (ret == 0)
   {
-    *val = (wake_up_dur.ff_dur << 5) + free_fall.ff_dur;
+    *val = (uint8_t)(wake_up_dur.ff_dur << 5) + free_fall.ff_dur;
   }
 
   return ret;
@@ -2443,14 +2439,14 @@ int32_t ais2dw12_ff_dur_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t ais2dw12_ff_threshold_set(const stmdev_ctx_t *ctx,
                                   ais2dw12_ff_ths_t val)
 {
-  ais2dw12_free_fall_t reg;
-  int32_t ret;
+  ais2dw12_free_fall_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FREE_FALL, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.ff_ths = (uint8_t) val;
+    reg.ff_ths = (uint8_t)val & 0x07U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_FREE_FALL, (uint8_t *) &reg, 1);
   }
 
@@ -2468,8 +2464,8 @@ int32_t ais2dw12_ff_threshold_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_ff_threshold_get(const stmdev_ctx_t *ctx,
                                   ais2dw12_ff_ths_t *val)
 {
-  ais2dw12_free_fall_t reg;
-  int32_t ret;
+  ais2dw12_free_fall_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FREE_FALL, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2541,14 +2537,14 @@ int32_t ais2dw12_ff_threshold_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  ais2dw12_fifo_ctrl_t reg;
-  int32_t ret;
+  ais2dw12_fifo_ctrl_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FIFO_CTRL, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.fth = val;
+    reg.fth = (uint8_t)((uint8_t)val & 0x1F);
     ret = ais2dw12_write_reg(ctx, AIS2DW12_FIFO_CTRL, (uint8_t *) &reg, 1);
   }
 
@@ -2565,8 +2561,8 @@ int32_t ais2dw12_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val)
   */
 int32_t ais2dw12_fifo_watermark_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_fifo_ctrl_t reg;
-  int32_t ret;
+  ais2dw12_fifo_ctrl_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FIFO_CTRL, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2590,14 +2586,14 @@ int32_t ais2dw12_fifo_watermark_get(const stmdev_ctx_t *ctx, uint8_t *val)
 int32_t ais2dw12_fifo_mode_set(const stmdev_ctx_t *ctx,
                                ais2dw12_fmode_t val)
 {
-  ais2dw12_fifo_ctrl_t reg;
-  int32_t ret;
+  ais2dw12_fifo_ctrl_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FIFO_CTRL, (uint8_t *) &reg, 1);
 
   if (ret == 0)
   {
-    reg.fmode = (uint8_t) val;
+    reg.fmode = (uint8_t)val & 0x07U;
     ret = ais2dw12_write_reg(ctx, AIS2DW12_FIFO_CTRL, (uint8_t *) &reg, 1);
   }
 
@@ -2615,8 +2611,8 @@ int32_t ais2dw12_fifo_mode_set(const stmdev_ctx_t *ctx,
 int32_t ais2dw12_fifo_mode_get(const stmdev_ctx_t *ctx,
                                ais2dw12_fmode_t *val)
 {
-  ais2dw12_fifo_ctrl_t reg;
-  int32_t ret;
+  ais2dw12_fifo_ctrl_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FIFO_CTRL, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2664,8 +2660,8 @@ int32_t ais2dw12_fifo_mode_get(const stmdev_ctx_t *ctx,
   */
 int32_t ais2dw12_fifo_data_level_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_fifo_samples_t reg;
-  int32_t ret;
+  ais2dw12_fifo_samples_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FIFO_SAMPLES, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2687,8 +2683,8 @@ int32_t ais2dw12_fifo_data_level_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_fifo_ovr_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_fifo_samples_t reg;
-  int32_t ret;
+  ais2dw12_fifo_samples_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FIFO_SAMPLES, (uint8_t *) &reg, 1);
   if (ret != 0)
@@ -2710,8 +2706,8 @@ int32_t ais2dw12_fifo_ovr_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t ais2dw12_fifo_wtm_flag_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  ais2dw12_fifo_samples_t reg;
-  int32_t ret;
+  ais2dw12_fifo_samples_t reg = {0};
+  int32_t ret = {0};
 
   ret = ais2dw12_read_reg(ctx, AIS2DW12_FIFO_SAMPLES, (uint8_t *) &reg, 1);
   if (ret != 0)

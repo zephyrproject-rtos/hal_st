@@ -48,7 +48,7 @@
 int32_t __weak lps28dfw_read_reg(const stmdev_ctx_t *ctx, uint8_t reg, uint8_t *data,
                                  uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = 0;
 
   if (ctx == NULL)
   {
@@ -73,7 +73,7 @@ int32_t __weak lps28dfw_read_reg(const stmdev_ctx_t *ctx, uint8_t reg, uint8_t *
 int32_t __weak lps28dfw_write_reg(const stmdev_ctx_t *ctx, uint8_t reg, uint8_t *data,
                                   uint16_t len)
 {
-  int32_t ret;
+  int32_t ret = 0;
 
   if (ctx == NULL)
   {
@@ -97,7 +97,7 @@ int32_t __weak lps28dfw_write_reg(const stmdev_ctx_t *ctx, uint8_t reg, uint8_t 
   *
 */
 
-static void bytecpy(uint8_t *target, uint8_t *source)
+static void bytecpy(uint8_t *target, const uint8_t *source)
 {
   if ((target != NULL) && (source != NULL))
   {
@@ -155,8 +155,8 @@ float_t lps28dfw_from_lsb_to_celsius(int16_t lsb)
   */
 int32_t lps28dfw_id_get(const stmdev_ctx_t *ctx, lps28dfw_id_t *val)
 {
-  uint8_t reg;
-  int32_t ret;
+  uint8_t reg = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_WHO_AM_I, &reg, 1);
   if (ret != 0)
@@ -177,11 +177,11 @@ int32_t lps28dfw_id_get(const stmdev_ctx_t *ctx, lps28dfw_id_t *val)
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t lps28dfw_bus_mode_set(const stmdev_ctx_t *ctx, lps28dfw_bus_mode_t *val)
+int32_t lps28dfw_bus_mode_set(const stmdev_ctx_t *ctx, const lps28dfw_bus_mode_t *val)
 {
-  lps28dfw_i3c_if_ctrl_t i3c_if_ctrl;
-  lps28dfw_if_ctrl_t if_ctrl;
-  int32_t ret;
+  lps28dfw_i3c_if_ctrl_t i3c_if_ctrl = {0};
+  lps28dfw_if_ctrl_t if_ctrl = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_IF_CTRL, (uint8_t *)&if_ctrl, 1);
   if (ret == 0)
@@ -218,9 +218,9 @@ int32_t lps28dfw_bus_mode_set(const stmdev_ctx_t *ctx, lps28dfw_bus_mode_t *val)
   */
 int32_t lps28dfw_bus_mode_get(const stmdev_ctx_t *ctx, lps28dfw_bus_mode_t *val)
 {
-  lps28dfw_i3c_if_ctrl_t i3c_if_ctrl;
-  lps28dfw_if_ctrl_t if_ctrl;
-  int32_t ret;
+  lps28dfw_i3c_if_ctrl_t i3c_if_ctrl = {0};
+  lps28dfw_if_ctrl_t if_ctrl = {0};
+  int32_t ret = 0;
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_I3C_IF_CTRL, (uint8_t *)&i3c_if_ctrl, 1);
   if (ret == 0)
@@ -290,10 +290,10 @@ int32_t lps28dfw_bus_mode_get(const stmdev_ctx_t *ctx, lps28dfw_bus_mode_t *val)
   */
 int32_t lps28dfw_init_set(const stmdev_ctx_t *ctx, lps28dfw_init_t val)
 {
-  lps28dfw_ctrl_reg2_t ctrl_reg2;
-  lps28dfw_ctrl_reg3_t ctrl_reg3;
-  uint8_t reg[2];
-  int32_t ret;
+  lps28dfw_ctrl_reg2_t ctrl_reg2 = {0};
+  lps28dfw_ctrl_reg3_t ctrl_reg3 = {0};
+  uint8_t reg[2] = {0};
+  int32_t ret = 0;
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG2, reg, 2);
   if (ret == 0)
@@ -340,11 +340,11 @@ int32_t lps28dfw_init_set(const stmdev_ctx_t *ctx, lps28dfw_init_t val)
   */
 int32_t lps28dfw_status_get(const stmdev_ctx_t *ctx, lps28dfw_stat_t *val)
 {
-  lps28dfw_interrupt_cfg_t interrupt_cfg;
-  lps28dfw_int_source_t int_source;
-  lps28dfw_ctrl_reg2_t ctrl_reg2;
-  lps28dfw_status_t status;
-  int32_t ret;
+  lps28dfw_interrupt_cfg_t interrupt_cfg = {0};
+  lps28dfw_int_source_t int_source = {0};
+  lps28dfw_ctrl_reg2_t ctrl_reg2 = {0};
+  lps28dfw_status_t status = {0};
+  int32_t ret = 0;
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG2,
                           (uint8_t *)&ctrl_reg2, 1);
@@ -387,11 +387,11 @@ int32_t lps28dfw_status_get(const stmdev_ctx_t *ctx, lps28dfw_stat_t *val)
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t lps28dfw_pin_conf_set(const stmdev_ctx_t *ctx, lps28dfw_pin_conf_t *val)
+int32_t lps28dfw_pin_conf_set(const stmdev_ctx_t *ctx, const lps28dfw_pin_conf_t *val)
 {
-  lps28dfw_ctrl_reg3_t ctrl_reg3;
-  lps28dfw_if_ctrl_t if_ctrl;
-  int32_t ret;
+  lps28dfw_ctrl_reg3_t ctrl_reg3 = {0};
+  lps28dfw_if_ctrl_t if_ctrl = {0};
+  int32_t ret = 0;
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_IF_CTRL, (uint8_t *)&if_ctrl, 1);
 
@@ -424,9 +424,9 @@ int32_t lps28dfw_pin_conf_set(const stmdev_ctx_t *ctx, lps28dfw_pin_conf_t *val)
   */
 int32_t lps28dfw_pin_conf_get(const stmdev_ctx_t *ctx, lps28dfw_pin_conf_t *val)
 {
-  lps28dfw_ctrl_reg3_t ctrl_reg3;
-  lps28dfw_if_ctrl_t if_ctrl;
-  int32_t ret;
+  lps28dfw_ctrl_reg3_t ctrl_reg3 = {0};
+  lps28dfw_if_ctrl_t if_ctrl = {0};
+  int32_t ret = 0;
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_IF_CTRL, (uint8_t *)&if_ctrl, 1);
   if (ret != 0)
@@ -457,10 +457,10 @@ int32_t lps28dfw_pin_conf_get(const stmdev_ctx_t *ctx, lps28dfw_pin_conf_t *val)
 int32_t lps28dfw_all_sources_get(const stmdev_ctx_t *ctx,
                                  lps28dfw_all_sources_t *val)
 {
-  lps28dfw_fifo_status2_t fifo_status2;
-  lps28dfw_int_source_t int_source;
-  lps28dfw_status_t status;
-  int32_t ret;
+  lps28dfw_fifo_status2_t fifo_status2 = {0};
+  lps28dfw_int_source_t int_source = {0};
+  lps28dfw_status_t status = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_STATUS, (uint8_t *)&status, 1);
   if (ret != 0)
@@ -502,8 +502,8 @@ int32_t lps28dfw_all_sources_get(const stmdev_ctx_t *ctx,
   */
 int32_t lps28dfw_flag_data_ready_get(const stmdev_ctx_t *ctx, lps28dfw_data_ready_t *val)
 {
-  lps28dfw_status_t status;
-  int32_t ret;
+  lps28dfw_status_t status = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_STATUS, (uint8_t *)&status, 1);
 
@@ -521,12 +521,12 @@ int32_t lps28dfw_flag_data_ready_get(const stmdev_ctx_t *ctx, lps28dfw_data_read
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t lps28dfw_mode_set(const stmdev_ctx_t *ctx, lps28dfw_md_t *val)
+int32_t lps28dfw_mode_set(const stmdev_ctx_t *ctx, const lps28dfw_md_t *val)
 {
-  lps28dfw_ctrl_reg1_t ctrl_reg1;
-  lps28dfw_ctrl_reg2_t ctrl_reg2;
-  uint8_t reg[2];
-  int32_t ret;
+  lps28dfw_ctrl_reg1_t ctrl_reg1 = {0};
+  lps28dfw_ctrl_reg2_t ctrl_reg2 = {0};
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG1, reg, 2);
 
@@ -535,11 +535,11 @@ int32_t lps28dfw_mode_set(const stmdev_ctx_t *ctx, lps28dfw_md_t *val)
     bytecpy((uint8_t *)&ctrl_reg1, &reg[0]);
     bytecpy((uint8_t *)&ctrl_reg2, &reg[1]);
 
-    ctrl_reg1.odr = (uint8_t)val->odr;
-    ctrl_reg1.avg = (uint8_t)val->avg;
+    ctrl_reg1.odr = (uint8_t)val->odr & 0x0FU;
+    ctrl_reg1.avg = (uint8_t)val->avg & 0x07U;
     ctrl_reg2.en_lpfp = (uint8_t)val->lpf & 0x01U;
     ctrl_reg2.lfpf_cfg = ((uint8_t)val->lpf & 0x02U) >> 1;
-    ctrl_reg2.fs_mode = (uint8_t)val->fs;
+    ctrl_reg2.fs_mode = (uint8_t)val->fs & 0x01U;
 
     bytecpy(&reg[0], (uint8_t *)&ctrl_reg1);
     bytecpy(&reg[1], (uint8_t *)&ctrl_reg2);
@@ -559,10 +559,10 @@ int32_t lps28dfw_mode_set(const stmdev_ctx_t *ctx, lps28dfw_md_t *val)
   */
 int32_t lps28dfw_mode_get(const stmdev_ctx_t *ctx, lps28dfw_md_t *val)
 {
-  lps28dfw_ctrl_reg1_t ctrl_reg1;
-  lps28dfw_ctrl_reg2_t ctrl_reg2;
-  uint8_t reg[2];
-  int32_t ret;
+  lps28dfw_ctrl_reg1_t ctrl_reg1 = {0};
+  lps28dfw_ctrl_reg2_t ctrl_reg2 = {0};
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG1, reg, 2);
   if (ret != 0)
@@ -570,106 +570,103 @@ int32_t lps28dfw_mode_get(const stmdev_ctx_t *ctx, lps28dfw_md_t *val)
     return ret;
   }
 
-  if (ret == 0)
+  bytecpy((uint8_t *)&ctrl_reg1, &reg[0]);
+  bytecpy((uint8_t *)&ctrl_reg2, &reg[1]);
+
+  switch (ctrl_reg2.fs_mode)
   {
-    bytecpy((uint8_t *)&ctrl_reg1, &reg[0]);
-    bytecpy((uint8_t *)&ctrl_reg2, &reg[1]);
-
-    switch (ctrl_reg2.fs_mode)
-    {
-      case 0x00:
-        val->fs = LPS28DFW_1260hPa;
-        break;
-      case 0x01:
-        val->fs = LPS28DFW_4060hPa;
-        break;
-      default:
-        val->fs = LPS28DFW_1260hPa;
-        break;
-    }
-
-    switch (ctrl_reg1.odr)
-    {
-      case 0x00:
-        val->odr = LPS28DFW_ONE_SHOT;
-        break;
-      case 0x01:
-        val->odr = LPS28DFW_1Hz;
-        break;
-      case 0x02:
-        val->odr = LPS28DFW_4Hz;
-        break;
-      case 0x03:
-        val->odr = LPS28DFW_10Hz;
-        break;
-      case 0x04:
-        val->odr = LPS28DFW_25Hz;
-        break;
-      case 0x05:
-        val->odr = LPS28DFW_50Hz;
-        break;
-      case 0x06:
-        val->odr = LPS28DFW_75Hz;
-        break;
-      case 0x07:
-        val->odr = LPS28DFW_100Hz;
-        break;
-      case 0x08:
-        val->odr = LPS28DFW_200Hz;
-        break;
-      default:
-        val->odr = LPS28DFW_ONE_SHOT;
-        break;
-    }
-
-    switch (ctrl_reg1.avg)
-    {
-      case 0x00:
-        val->avg = LPS28DFW_4_AVG;
-        break;
-      case 0x01:
-        val->avg = LPS28DFW_8_AVG;
-        break;
-      case 0x02:
-        val->avg = LPS28DFW_16_AVG;
-        break;
-      case 0x03:
-        val->avg = LPS28DFW_32_AVG;
-        break;
-      case 0x04:
-        val->avg = LPS28DFW_64_AVG;
-        break;
-      case 0x05:
-        val->avg = LPS28DFW_128_AVG;
-        break;
-      case 0x06:
-        val->avg = LPS28DFW_256_AVG;
-        break;
-      case 0x07:
-        val->avg = LPS28DFW_512_AVG;
-        break;
-      default:
-        val->avg = LPS28DFW_4_AVG;
-        break;
-    }
-
-    switch ((ctrl_reg2.lfpf_cfg << 2) | ctrl_reg2.en_lpfp)
-    {
-      case 0x00:
-        val->lpf = LPS28DFW_LPF_DISABLE;
-        break;
-      case 0x01:
-        val->lpf = LPS28DFW_LPF_ODR_DIV_4;
-        break;
-      case 0x03:
-        val->lpf = LPS28DFW_LPF_ODR_DIV_9;
-        break;
-      default:
-        val->lpf = LPS28DFW_LPF_DISABLE;
-        break;
-    }
-
+    case 0x00:
+      val->fs = LPS28DFW_1260hPa;
+      break;
+    case 0x01:
+      val->fs = LPS28DFW_4060hPa;
+      break;
+    default:
+      val->fs = LPS28DFW_1260hPa;
+      break;
   }
+
+  switch (ctrl_reg1.odr)
+  {
+    case 0x00:
+      val->odr = LPS28DFW_ONE_SHOT;
+      break;
+    case 0x01:
+      val->odr = LPS28DFW_1Hz;
+      break;
+    case 0x02:
+      val->odr = LPS28DFW_4Hz;
+      break;
+    case 0x03:
+      val->odr = LPS28DFW_10Hz;
+      break;
+    case 0x04:
+      val->odr = LPS28DFW_25Hz;
+      break;
+    case 0x05:
+      val->odr = LPS28DFW_50Hz;
+      break;
+    case 0x06:
+      val->odr = LPS28DFW_75Hz;
+      break;
+    case 0x07:
+      val->odr = LPS28DFW_100Hz;
+      break;
+    case 0x08:
+      val->odr = LPS28DFW_200Hz;
+      break;
+    default:
+      val->odr = LPS28DFW_ONE_SHOT;
+      break;
+  }
+
+  switch (ctrl_reg1.avg)
+  {
+    case 0x00:
+      val->avg = LPS28DFW_4_AVG;
+      break;
+    case 0x01:
+      val->avg = LPS28DFW_8_AVG;
+      break;
+    case 0x02:
+      val->avg = LPS28DFW_16_AVG;
+      break;
+    case 0x03:
+      val->avg = LPS28DFW_32_AVG;
+      break;
+    case 0x04:
+      val->avg = LPS28DFW_64_AVG;
+      break;
+    case 0x05:
+      val->avg = LPS28DFW_128_AVG;
+      break;
+    case 0x06:
+      val->avg = LPS28DFW_256_AVG;
+      break;
+    case 0x07:
+      val->avg = LPS28DFW_512_AVG;
+      break;
+    default:
+      val->avg = LPS28DFW_4_AVG;
+      break;
+  }
+
+  switch ((ctrl_reg2.lfpf_cfg << 1) | ctrl_reg2.en_lpfp)
+  {
+    case 0x00:
+      val->lpf = LPS28DFW_LPF_DISABLE;
+      break;
+    case 0x01:
+      val->lpf = LPS28DFW_LPF_ODR_DIV_4;
+      break;
+    case 0x03:
+      val->lpf = LPS28DFW_LPF_ODR_DIV_9;
+      break;
+    default:
+      val->lpf = LPS28DFW_LPF_DISABLE;
+      break;
+  }
+
   return ret;
 }
 
@@ -681,9 +678,9 @@ int32_t lps28dfw_mode_get(const stmdev_ctx_t *ctx, lps28dfw_md_t *val)
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t lps28dfw_trigger_sw(const stmdev_ctx_t *ctx, lps28dfw_md_t *md)
+int32_t lps28dfw_trigger_sw(const stmdev_ctx_t *ctx, const lps28dfw_md_t *md)
 {
-  lps28dfw_ctrl_reg2_t ctrl_reg2;
+  lps28dfw_ctrl_reg2_t ctrl_reg2 = {0};
   int32_t ret = 0;
 
   if (md->odr == LPS28DFW_ONE_SHOT)
@@ -707,11 +704,11 @@ int32_t lps28dfw_trigger_sw(const stmdev_ctx_t *ctx, lps28dfw_md_t *md)
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t lps28dfw_data_get(const stmdev_ctx_t *ctx, lps28dfw_md_t *md,
+int32_t lps28dfw_data_get(const stmdev_ctx_t *ctx, const lps28dfw_md_t *md,
                           lps28dfw_data_t *data)
 {
-  uint8_t buff[5];
-  int32_t ret;
+  uint8_t buff[5] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_PRESS_OUT_XL, buff, 5);
   if (ret != 0)
@@ -739,8 +736,7 @@ int32_t lps28dfw_data_get(const stmdev_ctx_t *ctx, lps28dfw_md_t *md,
   }
 
   /* temperature conversion */
-  data->heat.raw = (int16_t)buff[4];
-  data->heat.raw = (data->heat.raw * 256) + (int16_t) buff[3];
+  data->heat.raw = (int16_t)(buff[3] | ((uint16_t)buff[4] << 8));
   data->heat.deg_c = lps28dfw_from_lsb_to_celsius(data->heat.raw);
 
   return ret;
@@ -756,8 +752,8 @@ int32_t lps28dfw_data_get(const stmdev_ctx_t *ctx, lps28dfw_md_t *md,
   */
 int32_t lps28dfw_pressure_raw_get(const stmdev_ctx_t *ctx, uint32_t *buff)
 {
-  int32_t ret;
-  uint8_t reg[3];
+  int32_t ret = {0};
+  uint8_t reg[3] = {0};
 
   ret =  lps28dfw_read_reg(ctx, LPS28DFW_PRESS_OUT_XL, reg, 3);
   if (ret != 0)
@@ -783,8 +779,8 @@ int32_t lps28dfw_pressure_raw_get(const stmdev_ctx_t *ctx, uint32_t *buff)
   */
 int32_t lps28dfw_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *buff)
 {
-  int32_t ret;
-  uint8_t reg[2];
+  int32_t ret = {0};
+  uint8_t reg[2] = {0};
 
   ret =  lps28dfw_read_reg(ctx, LPS28DFW_TEMP_OUT_L, reg, 2);
   if (ret != 0)
@@ -792,8 +788,7 @@ int32_t lps28dfw_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *buff)
     return ret;
   }
 
-  *buff = (int16_t)reg[1];
-  *buff = (*buff * 256) + (int16_t)reg[0];
+  *buff = (int16_t)(reg[0] | ((uint16_t)reg[1] << 8));
 
   return ret;
 }
@@ -821,8 +816,8 @@ int32_t lps28dfw_temperature_raw_get(const stmdev_ctx_t *ctx, int16_t *buff)
   */
 int32_t lps28dfw_fifo_mode_set(const stmdev_ctx_t *ctx, lps28dfw_operation_t val)
 {
-  lps28dfw_fifo_ctrl_t fifo_ctrl;
-  int32_t ret;
+  lps28dfw_fifo_ctrl_t fifo_ctrl = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
   if (ret == 0)
@@ -845,8 +840,8 @@ int32_t lps28dfw_fifo_mode_set(const stmdev_ctx_t *ctx, lps28dfw_operation_t val
   */
 int32_t lps28dfw_fifo_mode_get(const stmdev_ctx_t *ctx, lps28dfw_operation_t *val)
 {
-  lps28dfw_fifo_ctrl_t fifo_ctrl;
-  int32_t ret;
+  lps28dfw_fifo_ctrl_t fifo_ctrl = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
   if (ret != 0)
@@ -892,10 +887,10 @@ int32_t lps28dfw_fifo_mode_get(const stmdev_ctx_t *ctx, lps28dfw_operation_t *va
   */
 int32_t lps28dfw_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val)
 {
-  lps28dfw_fifo_wtm_t fifo_wtm;
-  int32_t ret;
+  lps28dfw_fifo_wtm_t fifo_wtm = {0};
+  int32_t ret = 0;
 
-  if (val >= 128)
+  if (val >= 128u)
   {
     ret = -1;
     goto exit;
@@ -904,7 +899,7 @@ int32_t lps28dfw_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val)
   ret = lps28dfw_read_reg(ctx, LPS28DFW_FIFO_WTM, (uint8_t *)&fifo_wtm, 1);
   if (ret == 0)
   {
-    fifo_wtm.wtm = val & 0x7F;
+    fifo_wtm.wtm = (uint8_t)(val & 0x7Fu);
 
     ret = lps28dfw_write_reg(ctx, LPS28DFW_FIFO_WTM, (uint8_t *)&fifo_wtm, 1);
   }
@@ -923,8 +918,8 @@ exit:
   */
 int32_t lps28dfw_fifo_watermark_get(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  lps28dfw_fifo_wtm_t fifo_wtm;
-  int32_t ret;
+  lps28dfw_fifo_wtm_t fifo_wtm = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_FIFO_WTM, (uint8_t *)&fifo_wtm, 1);
   if (ret == 0)
@@ -944,13 +939,13 @@ int32_t lps28dfw_fifo_watermark_get(const stmdev_ctx_t *ctx, uint8_t *val)
   */
 int32_t lps28dfw_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx, lps28dfw_fifo_event_t val)
 {
-  lps28dfw_fifo_ctrl_t fifo_ctrl;
-  int32_t ret;
+  lps28dfw_fifo_ctrl_t fifo_ctrl = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
   if (ret == 0)
   {
-    fifo_ctrl.stop_on_wtm = (val == LPS28DFW_FIFO_EV_WTM) ? 1 : 0;
+    fifo_ctrl.stop_on_wtm = (val == LPS28DFW_FIFO_EV_WTM) ? 1u : 0u;
 
     ret = lps28dfw_write_reg(ctx, LPS28DFW_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
   }
@@ -967,13 +962,13 @@ int32_t lps28dfw_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx, lps28dfw_fifo_eve
   */
 int32_t lps28dfw_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx, lps28dfw_fifo_event_t *val)
 {
-  lps28dfw_fifo_ctrl_t fifo_ctrl;
-  int32_t ret;
+  lps28dfw_fifo_ctrl_t fifo_ctrl = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
   if (ret == 0)
   {
-    *val = (fifo_ctrl.stop_on_wtm == 1) ? LPS28DFW_FIFO_EV_WTM : LPS28DFW_FIFO_EV_FULL;
+    *val = (fifo_ctrl.stop_on_wtm == 1u) ? LPS28DFW_FIFO_EV_WTM : LPS28DFW_FIFO_EV_FULL;
   }
   return ret;
 }
@@ -988,10 +983,10 @@ int32_t lps28dfw_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx, lps28dfw_fifo_eve
   */
 int32_t lps28dfw_fifo_status_get(const stmdev_ctx_t *ctx, lps28dfw_fifo_status_t *val)
 {
-  lps28dfw_fifo_status1_t fifo_status1;
-  lps28dfw_fifo_status2_t fifo_status2;
-  uint8_t reg[2];
-  int32_t ret;
+  lps28dfw_fifo_status1_t fifo_status1 = {0};
+  lps28dfw_fifo_status2_t fifo_status2 = {0};
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_FIFO_STATUS1, &reg[0], 2);
   if (ret != 0)
@@ -1022,10 +1017,10 @@ int32_t lps28dfw_fifo_status_get(const stmdev_ctx_t *ctx, lps28dfw_fifo_status_t
   *
   */
 int32_t lps28dfw_fifo_data_get(const stmdev_ctx_t *ctx, uint8_t samp,
-                               lps28dfw_md_t *md, lps28dfw_fifo_data_t *data)
+                               const lps28dfw_md_t *md, lps28dfw_fifo_data_t *data)
 {
-  uint8_t fifo_data[3];
-  uint8_t i;
+  uint8_t fifo_data[3] = {0};
+  uint8_t i = {0};
   int32_t ret = 0;
 
   for (i = 0U; i < samp; i++)
@@ -1080,13 +1075,13 @@ int32_t lps28dfw_fifo_data_get(const stmdev_ctx_t *ctx, uint8_t samp,
   *
   */
 int32_t lps28dfw_interrupt_mode_set(const stmdev_ctx_t *ctx,
-                                    lps28dfw_int_mode_t *val)
+                                    const lps28dfw_int_mode_t *val)
 {
-  lps28dfw_interrupt_cfg_t interrupt_cfg;
-  lps28dfw_ctrl_reg3_t ctrl_reg3;
-  lps28dfw_ctrl_reg4_t ctrl_reg4;
-  uint8_t reg[2];
-  int32_t ret;
+  lps28dfw_interrupt_cfg_t interrupt_cfg = {0};
+  lps28dfw_ctrl_reg3_t ctrl_reg3 = {0};
+  lps28dfw_ctrl_reg4_t ctrl_reg4 = {0};
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG3, reg, 2);
   if (ret == 0)
@@ -1127,11 +1122,11 @@ int32_t lps28dfw_interrupt_mode_set(const stmdev_ctx_t *ctx,
 int32_t lps28dfw_interrupt_mode_get(const stmdev_ctx_t *ctx,
                                     lps28dfw_int_mode_t *val)
 {
-  lps28dfw_interrupt_cfg_t interrupt_cfg;
-  lps28dfw_ctrl_reg3_t ctrl_reg3;
-  lps28dfw_ctrl_reg4_t ctrl_reg4;
-  uint8_t reg[2];
-  int32_t ret;
+  lps28dfw_interrupt_cfg_t interrupt_cfg = {0};
+  lps28dfw_ctrl_reg3_t ctrl_reg3 = {0};
+  lps28dfw_ctrl_reg4_t ctrl_reg4 = {0};
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG3, reg, 2);
   if (ret != 0)
@@ -1164,10 +1159,10 @@ int32_t lps28dfw_interrupt_mode_get(const stmdev_ctx_t *ctx,
   *
   */
 int32_t lps28dfw_pin_int_route_set(const stmdev_ctx_t *ctx,
-                                   lps28dfw_pin_int_route_t *val)
+                                   const lps28dfw_pin_int_route_t *val)
 {
-  lps28dfw_ctrl_reg4_t ctrl_reg4;
-  int32_t ret;
+  lps28dfw_ctrl_reg4_t ctrl_reg4 = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG4, (uint8_t *)&ctrl_reg4, 1);
   if (ret == 0)
@@ -1202,8 +1197,8 @@ int32_t lps28dfw_pin_int_route_set(const stmdev_ctx_t *ctx,
 int32_t lps28dfw_pin_int_route_get(const stmdev_ctx_t *ctx,
                                    lps28dfw_pin_int_route_t *val)
 {
-  lps28dfw_ctrl_reg4_t ctrl_reg4;
-  int32_t ret;
+  lps28dfw_ctrl_reg4_t ctrl_reg4 = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_CTRL_REG4, (uint8_t *)&ctrl_reg4, 1);
   if (ret != 0)
@@ -1242,13 +1237,13 @@ int32_t lps28dfw_pin_int_route_get(const stmdev_ctx_t *ctx,
   *
   */
 int32_t lps28dfw_int_on_threshold_mode_set(const stmdev_ctx_t *ctx,
-                                           lps28dfw_int_th_md_t *val)
+                                           const lps28dfw_int_th_md_t *val)
 {
-  lps28dfw_interrupt_cfg_t interrupt_cfg;
-  lps28dfw_ths_p_l_t ths_p_l;
-  lps28dfw_ths_p_h_t ths_p_h;
-  uint8_t reg[3];
-  int32_t ret;
+  lps28dfw_interrupt_cfg_t interrupt_cfg = {0};
+  lps28dfw_ths_p_l_t ths_p_l = {0};
+  lps28dfw_ths_p_h_t ths_p_h = {0};
+  uint8_t reg[3] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_INTERRUPT_CFG, reg, 3);
   if (ret == 0)
@@ -1259,7 +1254,7 @@ int32_t lps28dfw_int_on_threshold_mode_set(const stmdev_ctx_t *ctx,
 
     interrupt_cfg.phe = val->over_th;
     interrupt_cfg.ple = val->under_th;
-    ths_p_h.ths = (uint8_t)(val->threshold / 256U);
+    ths_p_h.ths = (uint8_t)(val->threshold / 256U) & 0x7FU;
     ths_p_l.ths = (uint8_t)(val->threshold - (ths_p_h.ths * 256U));
 
     bytecpy(&reg[0], (uint8_t *)&interrupt_cfg);
@@ -1282,11 +1277,11 @@ int32_t lps28dfw_int_on_threshold_mode_set(const stmdev_ctx_t *ctx,
 int32_t lps28dfw_int_on_threshold_mode_get(const stmdev_ctx_t *ctx,
                                            lps28dfw_int_th_md_t *val)
 {
-  lps28dfw_interrupt_cfg_t interrupt_cfg;
-  lps28dfw_ths_p_l_t ths_p_l;
-  lps28dfw_ths_p_h_t ths_p_h;
-  uint8_t reg[3];
-  int32_t ret;
+  lps28dfw_interrupt_cfg_t interrupt_cfg = {0};
+  lps28dfw_ths_p_l_t ths_p_l = {0};
+  lps28dfw_ths_p_h_t ths_p_h = {0};
+  uint8_t reg[3] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_INTERRUPT_CFG, reg, 3);
   if (ret != 0)
@@ -1300,8 +1295,8 @@ int32_t lps28dfw_int_on_threshold_mode_get(const stmdev_ctx_t *ctx,
 
   val->over_th = interrupt_cfg.phe;
   val->under_th = interrupt_cfg.ple;
-  val->threshold = ths_p_h.ths;
-  val->threshold = (val->threshold * 256U)  + ths_p_l.ths;
+  val->threshold = (uint16_t)(ths_p_l.ths
+                              | ((uint16_t)ths_p_h.ths << 8));
 
   return ret;
 }
@@ -1327,10 +1322,10 @@ int32_t lps28dfw_int_on_threshold_mode_get(const stmdev_ctx_t *ctx,
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t lps28dfw_reference_mode_set(const stmdev_ctx_t *ctx, lps28dfw_ref_md_t *val)
+int32_t lps28dfw_reference_mode_set(const stmdev_ctx_t *ctx, const lps28dfw_ref_md_t *val)
 {
-  lps28dfw_interrupt_cfg_t interrupt_cfg;
-  int32_t ret;
+  lps28dfw_interrupt_cfg_t interrupt_cfg = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_INTERRUPT_CFG,
                           (uint8_t *)&interrupt_cfg, 1);
@@ -1359,8 +1354,8 @@ int32_t lps28dfw_reference_mode_set(const stmdev_ctx_t *ctx, lps28dfw_ref_md_t *
   */
 int32_t lps28dfw_reference_mode_get(const stmdev_ctx_t *ctx, lps28dfw_ref_md_t *val)
 {
-  lps28dfw_interrupt_cfg_t interrupt_cfg;
-  int32_t ret;
+  lps28dfw_interrupt_cfg_t interrupt_cfg = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_INTERRUPT_CFG,
                           (uint8_t *)&interrupt_cfg, 1);
@@ -1400,8 +1395,8 @@ int32_t lps28dfw_reference_mode_get(const stmdev_ctx_t *ctx, lps28dfw_ref_md_t *
   */
 int32_t lps28dfw_refp_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t reg[2];
-  int32_t ret;
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_REF_P_L, reg, 2);
   if (ret != 0)
@@ -1409,8 +1404,7 @@ int32_t lps28dfw_refp_get(const stmdev_ctx_t *ctx, int16_t *val)
     return ret;
   }
 
-  *val = (int16_t)reg[1];
-  *val = *val * 256 + (int16_t)reg[0];
+  *val = (int16_t)(reg[0] | ((uint16_t)reg[1] << 8));
 
   return ret;
 }
@@ -1425,8 +1419,8 @@ int32_t lps28dfw_refp_get(const stmdev_ctx_t *ctx, int16_t *val)
   */
 int32_t lps28dfw_opc_set(const stmdev_ctx_t *ctx, int16_t val)
 {
-  uint8_t reg[2];
-  int32_t ret;
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   reg[1] = (uint8_t)(((uint16_t)val & 0xFF00U) / 256U);
   reg[0] = (uint8_t)((uint16_t)val & 0x00FFU);
@@ -1446,8 +1440,8 @@ int32_t lps28dfw_opc_set(const stmdev_ctx_t *ctx, int16_t val)
   */
 int32_t lps28dfw_opc_get(const stmdev_ctx_t *ctx, int16_t *val)
 {
-  uint8_t reg[2];
-  int32_t ret;
+  uint8_t reg[2] = {0};
+  int32_t ret = {0};
 
   ret = lps28dfw_read_reg(ctx, LPS28DFW_RPDS_L, reg, 2);
   if (ret != 0)
@@ -1455,8 +1449,7 @@ int32_t lps28dfw_opc_get(const stmdev_ctx_t *ctx, int16_t *val)
     return ret;
   }
 
-  *val = (int16_t)reg[1];
-  *val = *val * 256 + (int16_t)reg[0];
+  *val = (int16_t)(reg[0] | ((uint16_t)reg[1] << 8));
 
   return ret;
 }
